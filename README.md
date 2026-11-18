@@ -634,7 +634,7 @@ uv run python main.py
 | `/stats` | View document catalog, chunk counts & word distribution | `/stats` |
 | `/rebuild` | Force re-parse documents and re-index FAISS | `/rebuild` |
 | `/clear` | Clear terminal screen and redraw header | `/clear` |
-| `/exit`, `/quit` | Exit the TUI session cleanly | `/exit` |
+| `/exit`, `/quit` | Exit the TUI session | `/exit` |
 
 #### Non-Interactive CLI Query, Session & Diagnostic Endpoints
 ```bash

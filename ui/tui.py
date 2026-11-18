@@ -227,7 +227,7 @@ def render_sessions_table(conversations: list, active_id: str):
         return
 
     table = Table(
-        title="💬 Past Conversation Sessions (ChatGPT Style)",
+        title="Sessions",
         border_style="#0D9488",
         header_style="bold #2DD4BF",
         box=box.ROUNDED,
@@ -334,8 +334,8 @@ def render_help():
     table.add_row("/topk <k>", "Change number of retrieved context chunks", "/topk 5")
     table.add_row("/stats", "Display document catalog and chunk counts", "/stats")
     table.add_row("/rebuild", "Re-parse documents and regenerate FAISS index", "/rebuild")
-    table.add_row("/clear", "Clear terminal screen and redraw header", "/clear")
-    table.add_row("/exit, /quit", "Exit the TUI session cleanly", "/exit")
+    table.add_row("/clear", "Clear terminal screen and redraws header", "/clear")
+    table.add_row("/exit, /quit", "Exit the TUI session ", "/exit")
 
     console.print(table)
     console.print("[dim]Tip: You can also press Ctrl+C anytime to cancel an in-flight query or exit.[/dim]\n")
