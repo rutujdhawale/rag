@@ -48,3 +48,4 @@ python-dotenv
 tiktoken
 numpy
 rich
+dotenv

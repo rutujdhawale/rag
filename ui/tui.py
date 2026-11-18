@@ -22,6 +22,13 @@ if sys.platform == "win32":
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
+    if "torchvision" not in sys.modules:
+        sys.modules["torchvision"] = None
+    if "torchaudio" not in sys.modules:
+        sys.modules["torchaudio"] = None
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 import time
 import pickle
@@ -205,30 +212,104 @@ def render_banner():
     )
 
 
-def render_status_bar(chunks_count: int, semantic_w: float, keyword_w: float, top_k: int, telemetry_on: bool, use_graph: bool):
-    """Render compact, non-wrapping single-line status bar."""
-    telem_str = "[bold #2DD4BF]ON[/bold #2DD4BF]" if telemetry_on else "[dim]OFF[/dim]"
-    mode_str = "[magenta]Agentic[/magenta]" if use_graph else "[#2DD4BF]Fast[/#2DD4BF]"
+def render_status_bar(*args, **kwargs):
+    """Status bar display removed per design preference."""
+    pass
 
-    width = console.width or 80
-    if width >= 105:
-        line = (
-            f"[#2DD4BF]● Ready[/#2DD4BF] [dim]({chunks_count} chunks)[/dim]  [bright_black]│[/bright_black]  "
-            f"[dim]Fusion:[/dim] [#5EEAD4]{int(semantic_w*100)}% Dense · {int(keyword_w*100)}% Sparse[/#5EEAD4]  [bright_black]│[/bright_black]  "
-            f"[dim]Top-K:[/dim] [white bold]{top_k}[/white bold]  [bright_black]│[/bright_black]  "
-            f"[dim]Inspector:[/dim] {telem_str}  [bright_black]│[/bright_black]  "
-            f"[dim]Mode:[/dim] {mode_str}"
-        )
-    else:
-        line = (
-            f"[#2DD4BF]● Ready[/#2DD4BF] [dim]({chunks_count})[/dim] [bright_black]│[/bright_black] "
-            f"[#5EEAD4]{int(semantic_w*100)}%D · {int(keyword_w*100)}%S[/#5EEAD4] [bright_black]│[/bright_black] "
-            f"[dim]K:[/dim][white bold]{top_k}[/white bold] [bright_black]│[/bright_black] "
-            f"[dim]Insp:[/dim] {telem_str} [bright_black]│[/bright_black] "
-            f"{mode_str}"
+
+# ---------------------------------------------------------------------------
+# Conversation Session Management UI (ChatGPT-Style History)
+# ---------------------------------------------------------------------------
+def render_sessions_table(conversations: list, active_id: str):
+    """Render ChatGPT-style past sessions sidebar/table with clean titles."""
+    if not conversations:
+        console.print("[dim]No past conversations found. Ask a question to begin your first chat session![/dim]\n")
+        return
+
+    table = Table(
+        title="💬 Past Conversation Sessions (ChatGPT Style)",
+        border_style="#0D9488",
+        header_style="bold #2DD4BF",
+        box=box.ROUNDED,
+        show_header=True,
+    )
+    table.add_column("#", justify="center", style="bold white", width=5)
+    table.add_column("Session Title", style="bold white", width=36)
+    table.add_column("Session ID", style="dim", width=14)
+    table.add_column("Messages", justify="center", width=10)
+    table.add_column("Last Active", style="cyan", width=18)
+    table.add_column("Status", justify="center", width=12)
+
+    for idx, conv in enumerate(conversations, start=1):
+        cid = conv.get("id", "unknown")
+        short_id = cid[:8] + "…"
+        title = conv.get("title", "Untitled Chat")
+        msg_count = len(conv.get("messages", []))
+        ts_str = conv.get("updated_at") or conv.get("created_at") or ""
+
+        try:
+            from datetime import datetime
+            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            time_display = dt.strftime("%b %d, %H:%M")
+        except Exception:
+            time_display = ts_str[:16]
+
+        is_active = (cid == active_id)
+        status = "[bold #2DD4BF]● ACTIVE[/bold #2DD4BF]" if is_active else "[dim]Saved[/dim]"
+
+        table.add_row(
+            str(idx),
+            title,
+            short_id,
+            f"{msg_count} msgs",
+            time_display,
+            status,
         )
 
-    console.print(Panel(Align.center(line), border_style="#0F766E", box=box.ROUNDED, padding=(0, 1)))
+    console.print(table)
+    console.print(
+        "[dim]Shortcuts: /load <#> or <id> to resume  •  /new for new chat  •  /rename <title>  •  /delete <#>[/dim]\n"
+    )
+
+
+def render_conversation_history(conv: dict):
+    """Render the messages of a loaded past conversation."""
+    messages = conv.get("messages", [])
+    title = conv.get("title", "Untitled Chat")
+    cid = conv.get("id", "")
+
+    console.print(Panel(
+        f"[bold #2DD4BF]Chat Session:[/bold #2DD4BF] [bold white]{title}[/bold white]\n"
+        f"[dim]ID: {cid} • {len(messages)} message(s)[/dim]",
+        border_style="#0D9488",
+        box=box.ROUNDED,
+    ))
+
+    if not messages:
+        console.print("[dim]No messages in this conversation yet. Type your question to start![/dim]\n")
+        return
+
+    for msg in messages:
+        role = msg.get("role")
+        content = msg.get("content", "")
+        if role == "user":
+            console.print(f"\n[bold #2DD4BF]User ❯[/bold #2DD4BF] [bold white]{content}[/bold white]")
+        else:
+            console.print("\n[dim]Assistant:[/dim]")
+            console.print(Markdown(content))
+            srcs = msg.get("sources", [])
+            if srcs:
+                badges = []
+                for s in srcs:
+                    fname = s.get("filename") or Path(s.get("source", "doc")).name
+                    p = s.get("page")
+                    tag = f"[bold #2DD4BF]{fname}[/bold #2DD4BF]"
+                    if p is not None:
+                        tag += f" [dim](p. {p})[/dim]"
+                    badges.append(tag)
+                console.print(f"[dim]Sources:[/dim] " + " • ".join(badges))
+    console.print(Rule(style="dim"))
+    console.print(f"[bold green]Session ready.[/bold green] Type your next question to continue this chat.\n")
 
 
 def render_help():
@@ -239,6 +320,13 @@ def render_help():
     table.add_column("Example", style="dim", width=24)
 
     table.add_row("/help", "Show this command palette", "/help")
+    table.add_row("/sessions, /option", "List past conversation sessions (ChatGPT style)", "/sessions")
+    table.add_row("/load <#|id>", "Resume past chat by session number or ID", "/load 1")
+    table.add_row("/new", "Start a fresh new conversation session", "/new")
+    table.add_row("/rename <name>", "Rename current session title", "/rename AI Notes")
+    table.add_row("/history", "View full transcript of current chat", "/history")
+    table.add_row("/delete <#|id>", "Delete a past conversation session", "/delete 1")
+    table.add_row("/check", "Run system diagnostic probe & check all endpoints", "/check")
     table.add_row("/telemetry", "Toggle RRF scoring & rank breakdown table", "/telemetry")
     table.add_row("/sources", "Inspect full content snippets of retrieved chunks", "/sources")
     table.add_row("/mode", "Toggle between Fast Streaming & LangGraph Self-Correction", "/mode")
@@ -479,8 +567,18 @@ def run_tui(
     force_rebuild: bool = False,
     telemetry_default: bool = False,
     single_query: Optional[str] = None,
+    session_id: Optional[str] = None,
 ):
     """Primary entry point for the TUI."""
+    from storage.history import (
+        create_conversation,
+        get_conversation,
+        list_conversations,
+        add_message,
+        rename_conversation,
+        delete_conversation,
+    )
+
     semantic_w = DEFAULT_SEMANTIC_WEIGHT
     keyword_w = DEFAULT_KEYWORD_WEIGHT
     top_k = DEFAULT_TOP_K
@@ -488,6 +586,18 @@ def run_tui(
     use_graph = False
     graph_app = None
     last_docs: List[Document] = []
+
+    # 0. Active Conversation Session (persistent)
+    current_conv = None
+    if session_id:
+        current_conv = get_conversation(session_id)
+        if not current_conv:
+            for c in list_conversations():
+                if c["id"].lower().startswith(session_id.lower()):
+                    current_conv = get_conversation(c["id"])
+                    break
+    if not current_conv:
+        current_conv = create_conversation(title="New Chat")
 
     # 1. Fast Load Pipeline (silently warms disk cache)
     try:
@@ -502,7 +612,6 @@ def run_tui(
 
     # 2. Handle non-interactive single-query CLI execution
     if single_query:
-        render_status_bar(len(chunks), semantic_w, keyword_w, top_k, telemetry_on, use_graph)
         console.print(f"\n[bold cyan]Question:[/bold cyan] {single_query}\n")
         answer, docs, telem = execute_query(
             single_query, vectorstore, bm25, semantic_w, keyword_w, top_k, telemetry_on, use_graph, graph_app, chunks
@@ -512,14 +621,13 @@ def run_tui(
         return
 
     # 3. Interactive Shell Loop
-    render_status_bar(len(chunks), semantic_w, keyword_w, top_k, telemetry_on, use_graph)
     console.print("[dim]Type your question or /help for commands. Press Ctrl+C or type /exit to quit.[/dim]\n")
 
     while True:
         try:
-            query = console.input("[bold #2DD4BF]❯[/bold #2DD4BF] [bold white]Ask Hybrid RAG[/bold white] [dim]›[/dim] ").strip()
+            query = console.input("[bold #2DD4BF]❯[/bold #2DD4BF] [bold white]Ask hRAG[/bold white] [dim]›[/dim] ").strip()
         except (KeyboardInterrupt, EOFError):
-            console.print("\n[dim]Session closed. Goodbye![/dim]")
+            console.print("\n[dim]Session closed. Sayonara![/dim]")
             break
 
         if not query:
@@ -535,10 +643,98 @@ def run_tui(
             render_help()
             continue
 
+        elif cmd in ("/sessions", "sessions", "/option", "option", "/options", "options", "/chats", "chats"):
+            convs = list_conversations()
+            render_sessions_table(convs, active_id=current_conv["id"])
+            continue
+
+        elif cmd.startswith("/load") or cmd.startswith("load") or cmd.startswith("/resume") or cmd.startswith("resume") or cmd.startswith("/open"):
+            parts = query.split(maxsplit=1)
+            if len(parts) >= 2:
+                arg = parts[1].strip()
+                convs = list_conversations()
+                target_conv = None
+                if arg.isdigit():
+                    idx = int(arg) - 1
+                    if 0 <= idx < len(convs):
+                        target_conv = get_conversation(convs[idx]["id"])
+                    else:
+                        console.print(f"[red]Session #{arg} out of range (1-{len(convs)}). Use /sessions to list.[/red]\n")
+                        continue
+                else:
+                    for c in convs:
+                        if c["id"].lower().startswith(arg.lower()):
+                            target_conv = get_conversation(c["id"])
+                            break
+                    if not target_conv:
+                        target_conv = get_conversation(arg)
+
+                if target_conv:
+                    current_conv = target_conv
+                    render_conversation_history(current_conv)
+                else:
+                    console.print(f"[red]Could not find session '{arg}'. Type /sessions to see available chats.[/red]\n")
+            else:
+                console.print("[dim]Usage: /load <# or session_id> (e.g. /load 1)[/dim]\n")
+            continue
+
+        elif cmd in ("/new", "new", "/newchat"):
+            current_conv = create_conversation(title="New Chat")
+            console.print(f"[bold green]Started a fresh conversation session![/bold green] (ID: [cyan]{current_conv['id'][:8]}[/cyan])\n")
+            continue
+
+        elif cmd.startswith("/rename") or cmd.startswith("rename"):
+            parts = query.split(maxsplit=1)
+            if len(parts) >= 2:
+                new_title = parts[1].strip()
+                if rename_conversation(current_conv["id"], new_title):
+                    current_conv["title"] = new_title
+                    console.print(f"[bold green]Session renamed to:[/bold green] \"{new_title}\"\n")
+                else:
+                    console.print(f"[red]Failed to rename session.[/red]\n")
+            else:
+                console.print("[dim]Usage: /rename <new session title>[/dim]\n")
+            continue
+
+        elif cmd in ("/history", "history"):
+            render_conversation_history(current_conv)
+            continue
+
+        elif cmd.startswith("/delete") or cmd.startswith("delete"):
+            parts = query.split(maxsplit=1)
+            if len(parts) >= 2:
+                arg = parts[1].strip()
+                convs = list_conversations()
+                target_id = None
+                if arg.isdigit():
+                    idx = int(arg) - 1
+                    if 0 <= idx < len(convs):
+                        target_id = convs[idx]["id"]
+                else:
+                    for c in convs:
+                        if c["id"].lower().startswith(arg.lower()):
+                            target_id = c["id"]
+                            break
+                if target_id and delete_conversation(target_id):
+                    console.print(f"[bold green]Deleted session {target_id[:8]}...[/bold green]\n")
+                    if current_conv["id"] == target_id:
+                        current_conv = create_conversation(title="New Chat")
+                else:
+                    console.print(f"[red]Could not delete session '{arg}'.[/red]\n")
+            else:
+                console.print("[dim]Usage: /delete <# or session_id>[/dim]\n")
+            continue
+
+        elif cmd in ("/check", "check", "/diag", "diag"):
+            with console.status("[cyan]Probing system subsystems and API endpoints...[/cyan]", spinner="dots"):
+                from pipeline.diagnostic import run_system_diagnostics, render_diagnostics_table
+                diag = run_system_diagnostics(vectorstore, bm25, chunks)
+            render_diagnostics_table(diag, console)
+            continue
+
         elif cmd in ("/clear", "clear", "cls"):
             os.system("cls" if os.name == "nt" else "clear")
             render_banner()
-            render_status_bar(len(chunks), semantic_w, keyword_w, top_k, telemetry_on, use_graph)
             continue
 
         elif cmd in ("/telemetry", "telemetry"):
@@ -567,7 +763,6 @@ def run_tui(
                 except Exception as e:
                     console.print(f"[bold red]Failed to compile LangGraph:[/bold red] {e}\n")
                     use_graph = False
-            render_status_bar(len(chunks), semantic_w, keyword_w, top_k, telemetry_on, use_graph)
             mode_str = "[magenta]Agentic LangGraph (with query rewrite & grading)[/magenta]" if use_graph else "[#2DD4BF]Fast Streaming Mode[/#2DD4BF]"
             console.print(f"Engine mode switched to {mode_str}.\n")
             continue
@@ -611,6 +806,9 @@ def run_tui(
 
         # Execute User Query
         try:
+            # Save user query to persistent conversation session
+            add_message(cid=current_conv["id"], role="user", content=query)
+
             console.print("")
             answer, docs, telem = execute_query(
                 question=query,
@@ -632,6 +830,25 @@ def run_tui(
                 f"(Retrieve: {telem.get('retrieve_time_s', '?')}s, Gen: {telem.get('gen_time_s', '?')}s) • "
                 f"{len(docs)} chunks cited[/dim]\n"
             )
+
+            # Save assistant response to persistent conversation session
+            add_message(
+                cid=current_conv["id"],
+                role="assistant",
+                content=answer,
+                sources=[
+                    {
+                        "filename": Path(d.metadata.get("source", "doc")).name,
+                        "page": d.metadata.get("page"),
+                        "chunk_index": d.metadata.get("chunk_index"),
+                        "preview": d.page_content[:150],
+                    }
+                    for d in docs
+                ],
+                timing_s=telem.get("total_time_s"),
+            )
+            # Refresh conversation state (auto-titles on the first question)
+            current_conv = get_conversation(current_conv["id"]) or current_conv
         except KeyboardInterrupt:
             console.print("\n[yellow]Query cancelled by user.[/yellow]\n")
         except Exception as e:

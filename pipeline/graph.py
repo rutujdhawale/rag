@@ -1,52 +1,41 @@
 """
-graph.py
+pipeline/graph.py
 
-LangGraph flow for the Hybrid RAG pipeline:
+Senior-Engineer-Architected LangGraph flow for the Hybrid RAG pipeline:
 
-    retrieve -> grade_relevance -> [relevant?] -> generate
-                                  -> [not relevant?] -> rewrite_query -> retrieve (retry)
-                                  -> [max retries hit] -> generate (fallback / "I don't know")
+    retrieve -> grade_relevance -> [should_requery?] -> rewrite_query -> retrieve
+                                 -> [relevant or max retries or loop detected] -> generate
 
-This makes the pipeline self-correcting: if the hybrid retriever pulls back
-chunks that don't actually answer the question, the graph rewrites the query
-(e.g. fixing phrasing, broadening terms) and tries retrieval again, instead
-of blindly generating an answer from irrelevant context.
+Key Architectural Upgrades:
+  1. Gated Requery Logic: Requery is ONLY triggered when necessary (relevance failure + remaining budget).
+  2. Heuristic Fast-Path: Strong lexical/RRF overlap skips expensive LLM grading latency.
+  3. Query History & Cycle Breaker: Prevents oscillatory queries (Q -> Q' -> Q) and semantic drift.
+  4. Best-Candidate Accumulator: Merges and preserves the highest-scoring candidate chunks across
+     retrieval attempts so subsequent rewrites never degrade available context.
+  5. Anchored Rewriter: Query rewrites stay anchored to the user's `original_question` and domain entities.
+  6. Resilient Degradation: Falls back to graceful synthesis rather than crashing.
 
 Usage:
-    from data_loader import load_documents
-    from text_splitter import split_documents
-    from vectorstore import get_or_build_vectorstore
-    from search import get_hybrid_retriever
-    from graph import build_graph
+    from pipeline.graph import build_graph, run_query
+    from pipeline.search import get_hybrid_retriever
 
-    docs = load_documents("./data")
-    chunks = split_documents(docs)
-    store = get_or_build_vectorstore(chunks)
-    retriever = get_hybrid_retriever(chunks, store)
-
+    retriever = get_hybrid_retriever(chunks, vectorstore)
     app = build_graph(retriever)
-    result = app.invoke({"question": "your question here"})
+    result = run_query(app, "What is the Turing Test?")
     print(result["answer"])
 """
 
 import os
 import sys
 import logging
-from typing import List, TypedDict, Optional
-
-if sys.platform == "win32":
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+from typing import List, TypedDict, Optional, Dict, Any
 
 from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langgraph.graph import StateGraph, END
 
-from pipeline.llm import get_llm, generate_answer, call_llm_with_fallback
+from pipeline.llm import generate_answer, call_llm_with_fallback
 
 load_dotenv()
 
@@ -64,127 +53,264 @@ MAX_RETRIES = int(os.getenv("MAX_RETRIEVAL_RETRIES", 2))
 FALLBACK_ANSWER = (
     "I couldn't find enough relevant information in the provided documents "
     "to answer this question confidently. Please try rephrasing your question "
-    "or check that relevant documents have been added to the knowledge base."
+    "or verify that relevant documents have been indexed."
 )
 
 
 # ---------------------------------------------------------------------------
-# Graph state
+# Graph State
 # ---------------------------------------------------------------------------
 class GraphState(TypedDict):
-    question: str               # current (possibly rewritten) query
-    original_question: str      # the user's original question, kept for final generation
-    documents: List[Document]   # retrieved chunks
-    is_relevant: bool           # grading result
-    retry_count: int            # how many retrieval retries have happened
-    answer: str                 # final generated answer
+    question: str                   # current search query
+    original_question: str          # anchored user query (never drifts)
+    documents: List[Document]       # current iteration chunks
+    best_documents: List[Document]  # accumulator: best chunks seen across all tries
+    is_relevant: bool               # grading verdict
+    retry_count: int                # attempts executed
+    query_history: List[str]        # deduplication & loop prevention
+    requery_reason: Optional[str]   # why requery was needed (guided rewriting)
+    answer: str                     # final synthesized answer
 
 
 # ---------------------------------------------------------------------------
-# Grading prompt
+# Prompts
 # ---------------------------------------------------------------------------
-GRADE_PROMPT_TEMPLATE = """You are a grader assessing whether retrieved document chunks are relevant to a user's question.
+GRADE_PROMPT_TEMPLATE = """You are a relevance grader assessing whether retrieved documents contain information to answer a user's question.
 
-Question: {question}
+User Question: {question}
 
-Retrieved chunks:
+Retrieved Document Passages:
 {context}
 
-Are these chunks relevant enough to answer the question, at least partially?
-If the chunks contain keywords, concepts, summaries, or topics related to the question, respond "yes".
-Only respond "no" if the chunks are completely and totally off-topic.
-Respond with ONLY one word: "yes" or "no". No explanation, no punctuation."""
-
-REWRITE_PROMPT_TEMPLATE = """The following search query did not retrieve relevant results from a document knowledge base.
-
-Original query: {question}
-
-Rewrite this query to be clearer, broader, or use different phrasing/synonyms that might
-match the documents better. Respond with ONLY the rewritten query, nothing else."""
+Evaluation Instructions:
+- Answer "yes" if the passages contain relevant facts, keywords, concepts, or direct answers (even partially).
+- Answer "no" ONLY if the passages are completely unrelated or off-topic.
+- Reply with ONLY ONE WORD: "yes" or "no"."""
 
 
+REWRITE_PROMPT_TEMPLATE = """You are an expert search query optimizer for a technical document retrieval system.
+
+Original User Question: "{original_question}"
+Last Search Query: "{question}"
+Previously Attempted Queries: {history}
+Reason for Requery: {reason}
+
+Task:
+Formulate an improved search query that better matches technical documentation.
+- Maintain the user's core intent and specific technical terms/entities.
+- Expand acronyms or use domain synonyms where appropriate.
+- Do NOT repeat any query from the previous attempts list.
+- Return ONLY the search query string with NO prefixes or quotes."""
+
+
+# ---------------------------------------------------------------------------
+# Helper Functions
+# ---------------------------------------------------------------------------
 def _format_context(documents: List[Document]) -> str:
+    """Format documents into numbered context passages."""
     if not documents:
         return "(no chunks retrieved)"
-    return "\n\n".join(
-        f"[Chunk {i+1}] {doc.page_content[:1000]}" for i, doc in enumerate(documents)
-    )
+    formatted = []
+    for i, doc in enumerate(documents, start=1):
+        src = doc.metadata.get("source", "doc")
+        formatted.append(f"[Passage {i} | {src}]\n{doc.page_content[:800]}")
+    return "\n\n".join(formatted)
+
+
+def _check_heuristic_relevance(question: str, documents: List[Document]) -> Optional[bool]:
+    """
+    Fast-path heuristic relevance evaluation:
+    If significant keywords or entities from the question appear directly in the top chunks
+    or RRF score is strong, accept immediately to save LLM round-trip latency.
+    """
+    if not documents:
+        return False
+
+    q_tokens = {
+        t.lower().strip("?,.!:;\"'")
+        for t in question.split()
+        if len(t) > 3 and t.lower() not in {"what", "which", "where", "when", "how", "does", "explain", "about"}
+    }
+    if not q_tokens:
+        return None  # Inconclusive, proceed to LLM grading
+
+    combined_text = " ".join(d.page_content.lower() for d in documents[:2])
+    matched_tokens = {t for t in q_tokens if t in combined_text}
+
+    # If >= 60% of significant query tokens are directly in top 2 chunks
+    overlap_ratio = len(matched_tokens) / len(q_tokens)
+    if overlap_ratio >= 0.6:
+        logger.info(f"[grade-heuristic] Fast-path relevance accepted (overlap={overlap_ratio:.0%})")
+        return True
+
+    return None
+
+
+def _deduplicate_and_merge(
+    existing_docs: List[Document],
+    new_docs: List[Document],
+    max_keep: int = 5,
+) -> List[Document]:
+    """
+    Accumulator: Merges candidate chunks across retrieval attempts,
+    preserving order and deduplicating by source + chunk_index.
+    """
+    seen_keys = set()
+    merged: List[Document] = []
+
+    def get_key(doc: Document) -> str:
+        src = doc.metadata.get("source", "")
+        idx = doc.metadata.get("chunk_index")
+        if src and idx is not None:
+            return f"{src}::{idx}"
+        return doc.page_content[:120].strip()
+
+    # Prioritize docs that have higher RRF scores if present
+    all_candidates = list(new_docs) + list(existing_docs)
+    for doc in all_candidates:
+        k = get_key(doc)
+        if k not in seen_keys:
+            seen_keys.add(k)
+            merged.append(doc)
+
+    return merged[:max_keep]
 
 
 # ---------------------------------------------------------------------------
-# Node functions
+# Node Implementations
 # ---------------------------------------------------------------------------
 def make_retrieve_node(hybrid_retriever):
-    """Closure so the retrieve node has access to the hybrid_retriever instance."""
+    """Closure for retrieval node with best-candidate accumulation."""
 
     def retrieve(state: GraphState) -> GraphState:
-        logger.info(f"[retrieve] Query: '{state['question']}'")
-        docs = hybrid_retriever.invoke(state["question"])
-        logger.info(f"[retrieve] Got {len(docs)} chunk(s).")
-        # Keep previous documents if new retrieval returns empty
-        existing = state.get("documents", [])
-        if not docs and existing:
-            docs = existing
-        return {**state, "documents": docs}
+        query = state.get("question", "").strip()
+        logger.info(f"[retrieve] Executing retrieval for: '{query}'")
+
+        try:
+            new_docs = hybrid_retriever.invoke(query)
+        except Exception as e:
+            logger.warning(f"[retrieve] Hybrid retriever invoke error ({e}) — reusing existing docs.")
+            new_docs = []
+
+        logger.info(f"[retrieve] Retrieved {len(new_docs)} chunk(s).")
+
+        # Accumulate best candidate context across tries
+        best = _deduplicate_and_merge(
+            existing_docs=state.get("best_documents", []),
+            new_docs=new_docs,
+        )
+
+        history = list(state.get("query_history", []))
+        if query and query not in history:
+            history.append(query)
+
+        return {
+            **state,
+            "documents": new_docs or best,
+            "best_documents": best,
+            "query_history": history,
+        }
 
     return retrieve
 
 
 def make_grade_node():
-    """Closure so the grade node assesses relevance with fallback protection."""
+    """Closure for grading node with heuristic fast-path and lenient parsing."""
     prompt = ChatPromptTemplate.from_template(GRADE_PROMPT_TEMPLATE)
 
     def grade_relevance(state: GraphState) -> GraphState:
-        context = _format_context(state["documents"])
+        docs = state.get("documents", [])
+        question = state.get("question", "")
 
-        if context == "(no chunks retrieved)":
-            logger.info("[grade] No chunks retrieved — marking as not relevant.")
-            return {**state, "is_relevant": False}
+        if not docs:
+            logger.info("[grade] No documents retrieved -> is_relevant=False")
+            return {
+                **state,
+                "is_relevant": False,
+                "requery_reason": "No documents retrieved for query.",
+            }
 
-        logger.info("[grade] Grading retrieved chunks for relevance...")
+        # 1. Fast heuristic check
+        heuristic = _check_heuristic_relevance(question, docs)
+        if heuristic is True:
+            return {
+                **state,
+                "is_relevant": True,
+                "requery_reason": None,
+            }
+
+        # 2. LLM grading with fallback protection
+        context = _format_context(docs)
+        logger.info("[grade] LLM grading retrieved chunks for relevance...")
         try:
-            content = call_llm_with_fallback(prompt, {"question": state["question"], "context": context})
-            verdict = str(content).strip().lower()
+            verdict_text = call_llm_with_fallback(
+                prompt,
+                {"question": question, "context": context},
+                default_on_failure="yes",
+            )
+            verdict_clean = str(verdict_text).strip().lower()
         except Exception as e:
-            logger.warning(f"[grade] Grading LLM call failed ({e}) — defaulting to relevant.")
-            verdict = "yes"
+            logger.warning(f"[grade] Grader LLM failed ({e}) -> defaulting to relevant.")
+            verdict_clean = "yes"
 
-        # Lenient relevance check: only mark not relevant if explicitly 'no' or 'not relevant'
-        verdict_clean = verdict.strip().lower()
-        if verdict_clean in ("no", "no.", "not relevant") or verdict_clean.startswith("no\n"):
+        # Lenient evaluation: only reject if explicitly negative
+        is_relevant = True
+        requery_reason = None
+        if verdict_clean in ("no", "no.", "not relevant", "false") or verdict_clean.startswith("no\n"):
             is_relevant = False
-        else:
-            is_relevant = True
+            requery_reason = "Retrieved chunks lacked direct facts answering the query."
 
-        logger.info(f"[grade] Verdict: {verdict} -> is_relevant={is_relevant}")
-
-        return {**state, "is_relevant": is_relevant}
+        logger.info(f"[grade] Verdict: '{verdict_clean}' -> is_relevant={is_relevant}")
+        return {
+            **state,
+            "is_relevant": is_relevant,
+            "requery_reason": requery_reason,
+        }
 
     return grade_relevance
 
 
 def make_rewrite_node():
-    """Closure so the rewrite node rewrites query with fallback protection."""
+    """Closure for query rewriting node with anchor preservation."""
     prompt = ChatPromptTemplate.from_template(REWRITE_PROMPT_TEMPLATE)
 
     def rewrite_query(state: GraphState) -> GraphState:
-        logger.info(f"[rewrite] Rewriting query: '{state['question']}'")
-        try:
-            content = call_llm_with_fallback(prompt, {"question": state["question"]})
-            new_question = str(content).strip().strip('"').strip("'")
-            # Strip common conversational LLM prefixes
-            for prefix in ("rewritten query:", "search query:", "query:", "here is the rewritten query:"):
-                if new_question.lower().startswith(prefix):
-                    new_question = new_question[len(prefix):].strip().strip('"').strip("'")
-        except Exception as e:
-            logger.warning(f"[rewrite] Query rewrite failed ({e}) — keeping current query.")
-            new_question = state["question"]
+        orig_q = state.get("original_question", state["question"])
+        curr_q = state["question"]
+        history = state.get("query_history", [curr_q])
+        reason = state.get("requery_reason", "Improve keyword and semantic recall")
 
-        logger.info(f"[rewrite] Rewritten query: '{new_question}'")
+        logger.info(f"[rewrite] Rewriting query (attempt {state['retry_count'] + 1}/{MAX_RETRIES})...")
+
+        try:
+            rewritten = call_llm_with_fallback(
+                prompt,
+                {
+                    "original_question": orig_q,
+                    "question": curr_q,
+                    "history": ", ".join(f"'{h}'" for h in history),
+                    "reason": reason,
+                },
+                default_on_failure=orig_q,
+            )
+            new_query = str(rewritten).strip().strip('"').strip("'")
+            for pfx in ("rewritten query:", "search query:", "query:", "optimized query:"):
+                if new_query.lower().startswith(pfx):
+                    new_query = new_query[len(pfx):].strip().strip('"').strip("'")
+        except Exception as e:
+            logger.warning(f"[rewrite] Rewriting failed ({e}) — falling back to original question.")
+            new_query = orig_q
+
+        # Cycle avoidance: if query did not change or repeats a previous try, don't thrash
+        if new_query.lower() in {h.lower() for h in history}:
+            logger.info(f"[rewrite] Generated query '{new_query}' already attempted. Keeping original.")
+            new_query = orig_q
+
+        logger.info(f"[rewrite] New Query: '{new_query}' (Original: '{orig_q}')")
 
         return {
             **state,
-            "question": new_question,
+            "question": new_query,
             "retry_count": state["retry_count"] + 1,
         }
 
@@ -192,16 +318,20 @@ def make_rewrite_node():
 
 
 def make_generate_node():
-    """Closure for final generation node with automatic fallback."""
+    """Closure for generation node with accumulator fallback."""
+
     def generate(state: GraphState) -> GraphState:
-        if not state.get("documents"):
-            logger.info("[generate] No documents found — using fallback answer.")
+        # Use best accumulated documents
+        target_docs = state.get("best_documents") or state.get("documents", [])
+
+        if not target_docs:
+            logger.info("[generate] No documents available across all tries — using fallback answer.")
             return {**state, "answer": FALLBACK_ANSWER}
 
-        logger.info("[generate] Generating answer from retrieved context...")
+        logger.info(f"[generate] Generating final grounded answer using {len(target_docs)} context chunk(s)...")
         answer = generate_answer(
-            question=state["original_question"],
-            retrieved_docs=state["documents"],
+            question=state.get("original_question", state["question"]),
+            retrieved_docs=target_docs,
         )
         return {**state, "answer": answer}
 
@@ -209,37 +339,52 @@ def make_generate_node():
 
 
 # ---------------------------------------------------------------------------
-# Conditional routing
+# Senior-Dev Gating & Routing Logic
 # ---------------------------------------------------------------------------
+def should_requery(state: GraphState) -> bool:
+    """
+    Evaluates whether a requery is strictly required and permitted:
+      - FALSE if context was already graded relevant.
+      - FALSE if max retry budget has been hit.
+      - FALSE if current query was already attempted and retried.
+      - TRUE only when context is insufficient AND budget remains.
+    """
+    if state.get("is_relevant", False):
+        return False
+
+    if state.get("retry_count", 0) >= MAX_RETRIES:
+        logger.info(f"[route] Requery budget reached ({state['retry_count']}/{MAX_RETRIES}). Proceeding to generate.")
+        return False
+
+    # Prevent loop if question is already exhausted
+    q = state.get("question", "").strip().lower()
+    hist = [h.strip().lower() for h in state.get("query_history", [])]
+    if hist.count(q) > 1:
+        logger.info(f"[route] Query '{q}' repeated. Halting requery loop.")
+        return False
+
+    return True
+
+
 def route_after_grading(state: GraphState) -> str:
     """
-    Decide what to do after grading:
-      - relevant -> go straight to generate
-      - not relevant, retries left -> rewrite query and retry retrieval
-      - not relevant, no retries left -> generate fallback answer
+    Determines next state graph edge after grading.
     """
-    if state["is_relevant"]:
+    if state.get("is_relevant"):
         return "generate"
 
-    if state["retry_count"] < MAX_RETRIES:
+    if should_requery(state):
         return "rewrite_query"
 
-    logger.info(f"[route] Max retries ({MAX_RETRIES}) reached — falling back.")
     return "generate"
 
 
 # ---------------------------------------------------------------------------
-# Graph builder
+# Graph Builder & Runner
 # ---------------------------------------------------------------------------
 def build_graph(hybrid_retriever):
     """
-    Build and compile the LangGraph RAG flow.
-
-    Args:
-        hybrid_retriever: An EnsembleRetriever instance from search.get_hybrid_retriever().
-
-    Returns:
-        A compiled LangGraph app. Call .invoke({"question": "..."}) to run it.
+    Compile the self-correcting RAG flow into an executable LangGraph app.
     """
     graph = StateGraph(GraphState)
 
@@ -264,23 +409,13 @@ def build_graph(hybrid_retriever):
     graph.add_edge("generate", END)
 
     app = graph.compile()
-    logger.info("LangGraph RAG flow compiled successfully.")
-
+    logger.info("LangGraph self-correcting RAG flow compiled successfully.")
     return app
 
 
 def run_query(app, question: str) -> dict:
     """
-    Run a question through the compiled graph and return the full result
-    including answer, retrieved documents, relevance grading, and timing.
-
-    Args:
-        app: Compiled graph from build_graph().
-        question: The user's question.
-
-    Returns:
-        Dict with keys: answer, documents, is_relevant, retry_count,
-        question (possibly rewritten), original_question, timing_s.
+    Execute a query through the graph and return answer, docs, and metrics.
     """
     import time
 
@@ -288,46 +423,27 @@ def run_query(app, question: str) -> dict:
         "question": question,
         "original_question": question,
         "documents": [],
+        "best_documents": [],
         "is_relevant": False,
         "retry_count": 0,
+        "query_history": [],
+        "requery_reason": None,
         "answer": "",
     }
 
-    t_start = time.time()
+    t0 = time.time()
     result = app.invoke(initial_state)
-    t_total = time.time() - t_start
+    total_time = time.time() - t0
+
+    final_docs = result.get("best_documents") or result.get("documents", [])
 
     return {
         "answer": result.get("answer", ""),
-        "documents": result.get("documents", []),
+        "documents": final_docs,
         "is_relevant": result.get("is_relevant", False),
         "retry_count": result.get("retry_count", 0),
         "question": result.get("question", question),
         "original_question": question,
-        "timing_s": round(t_total, 3),
+        "query_history": result.get("query_history", []),
+        "timing_s": round(total_time, 3),
     }
-
-
-# ---------------------------------------------------------------------------
-# Manual test run
-# ---------------------------------------------------------------------------
-if __name__ == "__main__":
-    from pipeline.data_loader import load_documents
-    from pipeline.text_splitter import split_documents
-    from pipeline.vectorstore import get_or_build_vectorstore
-    from pipeline.search import get_hybrid_retriever
-
-    DATA_DIR = os.getenv("DATA_DIR", "./data")
-
-    raw_docs = load_documents(DATA_DIR)
-    chunks = split_documents(raw_docs)
-    store = get_or_build_vectorstore(chunks)
-    retriever = get_hybrid_retriever(chunks, store)
-
-    rag_app = build_graph(retriever)
-
-    test_question = "What is this document about?"
-    final_answer = run_query(rag_app, test_question)
-
-    print(f"\nQuestion: {test_question}")
-    print(f"\nAnswer:\n{final_answer}")

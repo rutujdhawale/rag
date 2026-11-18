@@ -90,3 +90,19 @@ def test_graph_routing_stopping_conditions():
         "answer": "",
     }
     assert route_after_grading(state_exhausted) == "generate"
+
+
+def test_system_diagnostics_structure():
+    from pipeline.diagnostic import run_system_diagnostics
+    from langchain_core.documents import Document
+
+    fake_chunks = [Document(page_content="test", metadata={"source": "test.pdf"})]
+    diags = run_system_diagnostics(chunks=fake_chunks)
+    assert len(diags) >= 6
+    subsystems = {d["subsystem"] for d in diags}
+    assert "Knowledge Base" in subsystems
+    assert "Dense Retrieval" in subsystems
+    assert "LLM Engine" in subsystems
+    for item in diags:
+        assert item["status"] in ("PASS", "WARN", "FAIL", "STANDBY")
+

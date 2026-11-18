@@ -19,12 +19,21 @@ Usage:
 """
 
 import os
+import sys
 import logging
+
+if sys.platform == "win32":
+    if "torchvision" not in sys.modules:
+        sys.modules["torchvision"] = None
+    if "torchaudio" not in sys.modules:
+        sys.modules["torchaudio"] = None
 
 os.environ["TQDM_DISABLE"] = "1"
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 os.environ.setdefault("TRANSFORMERS_NO_ADVISORY_WARNINGS", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 try:
     import huggingface_hub.utils

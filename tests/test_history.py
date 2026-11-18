@@ -100,3 +100,21 @@ def test_date_grouping():
     groups = hist.group_conversations_by_date([conv1])
     assert "Today" in groups
     assert len(groups["Today"]) == 1
+
+
+def test_prefix_search_and_retrieval():
+    conv = hist.create_conversation("Prefix Match Test")
+    prefix = conv["id"][:8]
+
+    # Find conversation by prefix
+    all_convs = hist.list_conversations()
+    found = None
+    for c in all_convs:
+        if c["id"].lower().startswith(prefix.lower()):
+            found = hist.get_conversation(c["id"])
+            break
+
+    assert found is not None
+    assert found["id"] == conv["id"]
+    assert found["title"] == "Prefix Match Test"
+

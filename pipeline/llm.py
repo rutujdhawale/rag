@@ -1,34 +1,41 @@
 """
-llm.py
+pipeline/llm.py
 
-Dual-provider LLM setup for the Hybrid RAG pipeline:
-  - Primary:  OpenRouter  (google/gemma-3-27b-it:free — fast, vision-capable, free)
-  - Fallback: Groq        (llama-3.3-70b-versatile — fast free-tier inference)
-
-Auto-fallback: if the primary call fails (rate limit / timeout / error),
-the pipeline seamlessly retries on the fallback provider.
+Dual-provider LLM setup for the Hybrid RAG pipeline with graceful failure handling:
+  - Primary:  OpenRouter (e.g. meta-llama/llama-3.3-70b-instruct:free) or Groq
+  - Fallback: Groq (llama-3.3-70b-versatile) or OpenRouter
+  - Resilient Failover: Exponential backoff with jitter on transient errors (429, 503, timeouts)
+  - Extractive Offline Degradation: Returns structured context synthesis if all remote APIs fail
 
 Usage:
-    from pipeline.llm import get_llm, generate_answer
+    from pipeline.llm import get_llm, generate_answer, stream_answer, check_llm_endpoints
 
     llm = get_llm()
     answer = generate_answer("your question", retrieved_docs, llm=llm)
 """
 
 import os
+import sys
+import time
+import random
 import logging
-from typing import List, Optional, Union
+from pathlib import Path
+from typing import List, Optional, Union, Dict, Any, Generator
 
 from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.language_models.chat_models import BaseChatModel
+
 try:
     from langchain_openai import ChatOpenAI
 except ImportError:
     ChatOpenAI = None
 
-from langchain_groq import ChatGroq
+try:
+    from langchain_groq import ChatGroq
+except ImportError:
+    ChatGroq = None
 
 load_dotenv()
 
@@ -41,32 +48,25 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip("\"'")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip("\"'")
 
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemma-3-27b-it:free")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-DEFAULT_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", 0.2))
+DEFAULT_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", os.getenv("GROQ_TEMPERATURE", 0.2)))
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").lower()
 
-if not OPENROUTER_API_KEY:
-    logger.warning(
-        "OPENROUTER_API_KEY not found. Set it in .env "
-        "(get a free key at https://openrouter.ai/keys)."
-    )
-if not GROQ_API_KEY:
-    logger.warning(
-        "GROQ_API_KEY not found. Set it in .env "
-        "(get a free key at https://console.groq.com/keys)."
-    )
+# Transient HTTP errors eligible for exponential backoff retry
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
 
 # ---------------------------------------------------------------------------
-# RAG prompt — improved to not refuse on partial matches
+# RAG Prompt Template
 # ---------------------------------------------------------------------------
 RAG_PROMPT_TEMPLATE = """You are an expert AI assistant. Answer the user's question directly, clearly, and accurately based on the provided context.
 
 Guidelines:
 - Deliver a clear, concise, well-structured answer in clean Markdown (use concise bullet points or short paragraphs).
-- Do NOT generate wide ASCII tables, meta-discussions, or redundant headings like "What's missing from the excerpts" or "Bottom line".
 - Focus directly on facts, key insights, and actionable answers requested by the user.
 - Synthesize information cleanly without repeating raw context phrases.
 - If the context does not contain enough info, state what is known directly in 1-2 sentences.
@@ -80,26 +80,62 @@ Answer:"""
 
 
 # ---------------------------------------------------------------------------
-# Provider builders
+# Resilient Retry Helper
+# ---------------------------------------------------------------------------
+def retry_with_backoff(
+    fn,
+    max_retries: int = 2,
+    base_delay: float = 1.0,
+    backoff_factor: float = 2.0,
+    provider_name: str = "LLM",
+):
+    """
+    Executes a callable with exponential backoff and jitter for transient errors.
+    """
+    last_exception = None
+    for attempt in range(max_retries + 1):
+        try:
+            return fn()
+        except Exception as e:
+            last_exception = e
+            err_str = str(e).lower()
+            is_transient = (
+                "429" in err_str
+                or "rate" in err_str
+                or "timeout" in err_str
+                or "timed out" in err_str
+                or "503" in err_str
+                or "502" in err_str
+                or "overloaded" in err_str
+                or "connection error" in err_str
+            )
+            if attempt < max_retries and is_transient:
+                sleep_time = (base_delay * (backoff_factor ** attempt)) + random.uniform(0.1, 0.5)
+                logger.warning(
+                    f"[{provider_name}] Transient error ({e}). Retrying in {sleep_time:.2f}s "
+                    f"(attempt {attempt + 1}/{max_retries})..."
+                )
+                time.sleep(sleep_time)
+            else:
+                break
+    raise last_exception
+
+
+# ---------------------------------------------------------------------------
+# Provider Builders
 # ---------------------------------------------------------------------------
 def get_openrouter_llm(
     model: str = OPENROUTER_MODEL,
     temperature: float = DEFAULT_TEMPERATURE,
-) -> ChatOpenAI:
-    """
-    Build a ChatOpenAI instance pointing at OpenRouter's API.
-
-    OpenRouter exposes an OpenAI-compatible endpoint, so we reuse
-    langchain_openai.ChatOpenAI with a custom base_url.
-    """
+) -> BaseChatModel:
+    """Build a ChatOpenAI instance pointing at OpenRouter's API."""
     if not OPENROUTER_API_KEY:
-        raise EnvironmentError(
-            "OPENROUTER_API_KEY is not set. Add it to your .env file."
-        )
+        raise ValueError("OPENROUTER_API_KEY is not set.")
+    if ChatOpenAI is None:
+        raise ImportError("langchain-openai is not installed.")
 
-    logger.info(f"Initializing OpenRouter LLM (model='{model}')...")
-
-    llm = ChatOpenAI(
+    logger.debug(f"Initializing OpenRouter LLM (model='{model}')...")
+    return ChatOpenAI(
         model=model,
         temperature=temperature,
         max_tokens=2048,
@@ -109,36 +145,31 @@ def get_openrouter_llm(
             "HTTP-Referer": "http://localhost",
             "X-Title": "Hybrid RAG Pipeline",
         },
+        request_timeout=30.0,
     )
-
-    logger.info("OpenRouter LLM ready.")
-    return llm
 
 
 def get_groq_llm(
     model: str = GROQ_MODEL,
     temperature: float = DEFAULT_TEMPERATURE,
-) -> ChatGroq:
+) -> BaseChatModel:
     """Build a ChatGroq fallback LLM instance."""
     if not GROQ_API_KEY:
-        raise EnvironmentError(
-            "GROQ_API_KEY is not set. Add it to your .env file."
-        )
+        raise ValueError("GROQ_API_KEY is not set.")
+    if ChatGroq is None:
+        raise ImportError("langchain-groq is not installed.")
 
-    logger.info(f"Initializing Groq fallback LLM (model='{model}')...")
-
-    llm = ChatGroq(
+    logger.debug(f"Initializing Groq LLM (model='{model}')...")
+    return ChatGroq(
         model=model,
         temperature=temperature,
         api_key=GROQ_API_KEY,
+        timeout=30.0,
     )
-
-    logger.info("Groq LLM ready.")
-    return llm
 
 
 # ---------------------------------------------------------------------------
-# Smart LLM with auto-fallback
+# Provider Routing & Fallback Management
 # ---------------------------------------------------------------------------
 _primary_llm: Optional[BaseChatModel] = None
 _fallback_llm: Optional[BaseChatModel] = None
@@ -146,222 +177,316 @@ _fallback_llm: Optional[BaseChatModel] = None
 
 def get_llm() -> BaseChatModel:
     """
-    Return the configured or available LLM.
-    Supports LLM_PROVIDER env var ('groq' or 'openrouter', defaulting to 'groq').
-    Caches the instance for reuse across calls.
+    Return the primary configured LLM with automatic graceful fallback.
     """
     global _primary_llm
-    if _primary_llm is None:
-        provider = os.getenv("LLM_PROVIDER", "groq").lower()
-        if provider == "groq":
+    if _primary_llm is not None:
+        return _primary_llm
+
+    provider = os.getenv("LLM_PROVIDER", "groq").lower()
+    if provider == "groq":
+        try:
+            _primary_llm = get_groq_llm()
+            return _primary_llm
+        except Exception as e:
+            logger.warning(f"Groq unavailable ({e}); attempting OpenRouter as primary...")
+            try:
+                _primary_llm = get_openrouter_llm()
+                return _primary_llm
+            except Exception as e2:
+                logger.error(f"Both Groq and OpenRouter failed to initialize: {e2}")
+    else:
+        try:
+            _primary_llm = get_openrouter_llm()
+            return _primary_llm
+        except Exception as e:
+            logger.warning(f"OpenRouter unavailable ({e}); attempting Groq as primary...")
             try:
                 _primary_llm = get_groq_llm()
-            except Exception as e:
-                logger.warning(f"Groq unavailable ({e}), trying OpenRouter...")
-                _primary_llm = get_openrouter_llm()
-        else:
-            try:
-                _primary_llm = get_openrouter_llm()
-            except Exception as e:
-                logger.warning(f"OpenRouter unavailable ({e}), trying Groq...")
-                _primary_llm = get_groq_llm()
-    return _primary_llm
+                return _primary_llm
+            except Exception as e2:
+                logger.error(f"Both OpenRouter and Groq failed to initialize: {e2}")
+
+    # If both fail at init time, return a lazy stub that degrades gracefully
+    return None
 
 
-def _get_fallback_llm() -> BaseChatModel:
-    """Return the fallback LLM (Groq). Cached."""
+def get_fallback_llm() -> Optional[BaseChatModel]:
+    """Return the secondary/fallback LLM provider."""
     global _fallback_llm
-    if _fallback_llm is None:
+    if _fallback_llm is not None:
+        return _fallback_llm
+
+    provider = os.getenv("LLM_PROVIDER", "groq").lower()
+    # If primary is groq, fallback is openrouter; vice-versa
+    if provider == "groq":
+        try:
+            _fallback_llm = get_openrouter_llm()
+        except Exception as e:
+            logger.debug(f"OpenRouter fallback not available: {e}")
+            _fallback_llm = None
+    else:
         try:
             _fallback_llm = get_groq_llm()
-        except EnvironmentError:
-            logger.error("Both OpenRouter and Groq are unavailable!")
-            raise
+        except Exception as e:
+            logger.debug(f"Groq fallback not available: {e}")
+            _fallback_llm = None
+
     return _fallback_llm
 
 
-def call_llm_with_fallback(
-    chain,
-    inputs: dict,
-    primary_llm: Optional[BaseChatModel] = None,
-) -> str:
-    """
-    Call a LangChain chain with automatic fallback.
-
-    Tries the primary provider first; if it fails for any reason
-    (rate limit, network, bad response), retries with Groq.
-
-    Args:
-        chain: A LangChain chain (prompt | llm) or just the prompt template.
-        inputs: Dict of inputs for the chain.
-        primary_llm: Optional override for the primary LLM.
-
-    Returns:
-        The response content string.
-    """
-    llm = primary_llm or get_llm()
-
-    # If chain is a prompt template, pipe it with the LLM
-    if hasattr(chain, "invoke") and not hasattr(chain, "first"):
-        # It's already a runnable (prompt | llm), just invoke
-        pass
-    else:
-        chain_with_llm = chain | llm
-
-    try:
-        logger.info("Calling primary LLM (OpenRouter)...")
-        if hasattr(chain, "first"):
-            # It's a RunnableSequence (prompt | llm)
-            response = chain.invoke(inputs)
-        else:
-            response = (chain | llm).invoke(inputs)
-        return response.content
-    except Exception as e:
-        logger.warning(f"Primary LLM failed: {e}. Trying fallback (Groq)...")
-        try:
-            fallback = _get_fallback_llm()
-            if hasattr(chain, "first"):
-                # Replace the LLM in the chain
-                prompt_part = chain.first
-                fallback_chain = prompt_part | fallback
-                response = fallback_chain.invoke(inputs)
-            else:
-                response = (chain | fallback).invoke(inputs)
-            return response.content
-        except Exception as e2:
-            logger.error(f"Fallback LLM also failed: {e2}")
-            raise
-
-
 # ---------------------------------------------------------------------------
-# Context formatting
+# Context Formatting & Extractive Fallback
 # ---------------------------------------------------------------------------
 def _format_context(documents: List[Document]) -> str:
-    """
-    Format retrieved Documents into a single context string for the prompt,
-    with source attribution per chunk.
-    """
+    """Format retrieved Documents into context string with source provenance."""
     if not documents:
         return "(no relevant context found)"
 
     formatted_chunks = []
     for i, doc in enumerate(documents, start=1):
-        source = doc.metadata.get("source", "unknown source")
+        source = Path(doc.metadata.get("source", "unknown")).name
         file_type = doc.metadata.get("file_type", "text")
-        label = f"[Chunk {i} | Source: {source} | Type: {file_type}]"
+        page = doc.metadata.get("page")
+        page_str = f" | Page: {page}" if page is not None else ""
+        label = f"[Chunk {i} | Source: {source}{page_str} | Type: {file_type}]"
         formatted_chunks.append(f"{label}\n{doc.page_content}")
 
     return "\n\n".join(formatted_chunks)
 
 
+def _build_extractive_fallback_answer(
+    question: str,
+    retrieved_docs: List[Document],
+    error_reason: str = "LLM provider temporarily unavailable",
+) -> str:
+    """
+    Extractive fallback when all remote LLMs fail:
+    Synthesizes the best retrieved document excerpts directly so the user still
+    receives grounded facts rather than a blank failure.
+    """
+    if not retrieved_docs:
+        return (
+            "⚠️ **LLM Service Notice**: Unable to reach remote LLM providers "
+            f"({error_reason}), and no matching context was found in the local knowledge base."
+        )
+
+    lines = [
+        "⚠️ **LLM Service Notice**: External LLM inference is currently unreachable "
+        f"({error_reason}).",
+        "",
+        f"### 📄 Ground-Truth Excerpts Retrieved for: *\"{question}\"*",
+        "",
+    ]
+    for i, doc in enumerate(retrieved_docs[:4], start=1):
+        src = Path(doc.metadata.get("source", "Document")).name
+        page = doc.metadata.get("page")
+        page_str = f", p. {page}" if page is not None else ""
+        snippet = doc.page_content.strip().replace("\n", " ")
+        if len(snippet) > 280:
+            snippet = snippet[:280] + "..."
+        lines.append(f"**[{i}] {src}{page_str}**")
+        lines.append(f"> {snippet}\n")
+
+    lines.append("*(Showing direct hybrid retrieval excerpts while remote LLMs are offline.)*")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------------------
-# Answer generation
+# Core Invocations with Fallback Protection
 # ---------------------------------------------------------------------------
+def call_llm_with_fallback(
+    chain,
+    inputs: dict,
+    primary_llm: Optional[BaseChatModel] = None,
+    default_on_failure: str = "yes",
+) -> str:
+    """
+    Call a LangChain chain with automatic primary-to-fallback failover and retries.
+    Never crashes the application: returns default_on_failure if all providers fail.
+    """
+    primary = primary_llm or get_llm()
+    fallback = get_fallback_llm()
+
+    def _invoke(model):
+        if hasattr(chain, "first"):
+            prompt_part = chain.first
+            runnable = prompt_part | model
+        elif hasattr(chain, "invoke"):
+            runnable = chain | model
+        else:
+            runnable = chain
+        return runnable.invoke(inputs).content
+
+    # 1. Attempt Primary with backoff
+    if primary is not None:
+        try:
+            return retry_with_backoff(
+                lambda: _invoke(primary),
+                max_retries=1,
+                provider_name="Primary LLM",
+            )
+        except Exception as e:
+            logger.warning(f"Primary LLM call failed ({e}). Switching to fallback...")
+
+    # 2. Attempt Fallback with backoff
+    if fallback is not None:
+        try:
+            return retry_with_backoff(
+                lambda: _invoke(fallback),
+                max_retries=1,
+                provider_name="Fallback LLM",
+            )
+        except Exception as e2:
+            logger.error(f"Fallback LLM also failed: {e2}")
+
+    # 3. Graceful degradation: return safe default
+    logger.warning(f"All LLM providers unavailable — returning safe default: '{default_on_failure}'")
+    return default_on_failure
+
+
 def generate_answer(
     question: str,
     retrieved_docs: List[Document],
     llm: Optional[BaseChatModel] = None,
 ) -> str:
     """
-    Generate a grounded answer to `question` using the retrieved chunks
-    as context, with automatic primary/fallback provider selection.
-
-    Args:
-        question: The user's question.
-        retrieved_docs: List of Document chunks from the hybrid retriever.
-        llm: Optional pre-built LLM instance. If None, uses the
-             cached primary (OpenRouter) with Groq fallback.
-
-    Returns:
-        The generated answer string.
+    Generate an answer using retrieved chunks as context.
+    If both primary and fallback LLMs fail, degrades gracefully to an extractive summary.
     """
     model = llm or get_llm()
-
+    fallback = get_fallback_llm()
     context = _format_context(retrieved_docs)
-
     prompt = ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
 
-    logger.info(f"Generating answer for question: '{question}'")
+    def _run_model(target_model):
+        chain = prompt | target_model
+        res = chain.invoke({"context": context, "question": question})
+        return res.content
 
-    try:
-        chain = prompt | model
-        response = chain.invoke({"context": context, "question": question})
-        answer = response.content
-    except Exception as e:
-        logger.warning(f"Primary LLM failed during generation: {e}. Trying fallback...")
+    # 1. Try Primary LLM
+    if model is not None:
         try:
-            fallback = _get_fallback_llm()
-            chain = prompt | fallback
-            response = chain.invoke({"context": context, "question": question})
-            answer = response.content
-        except Exception as e2:
-            logger.error(f"Both LLMs failed: {e2}")
-            answer = (
-                "I encountered an error generating the answer. "
-                "Please check your API keys and try again."
+            return retry_with_backoff(
+                lambda: _run_model(model),
+                max_retries=1,
+                provider_name="Primary Generation",
             )
+        except Exception as e:
+            logger.warning(f"Primary LLM generation failed: {e}. Trying fallback...")
 
-    logger.info("Answer generated.")
-    return answer
+    # 2. Try Fallback LLM
+    if fallback is not None:
+        try:
+            return retry_with_backoff(
+                lambda: _run_model(fallback),
+                max_retries=1,
+                provider_name="Fallback Generation",
+            )
+        except Exception as e2:
+            logger.error(f"Fallback LLM generation also failed: {e2}")
+
+    # 3. Graceful Extractive Fallback
+    return _build_extractive_fallback_answer(
+        question=question,
+        retrieved_docs=retrieved_docs,
+        error_reason="rate-limit, timeout, or invalid API key",
+    )
 
 
 def stream_answer(
     question: str,
     retrieved_docs: List[Document],
     llm: Optional[BaseChatModel] = None,
-):
+) -> Generator[str, None, None]:
     """
-    Stream tokens for a grounded answer using retrieved chunks as context.
-    Yields string chunks progressively. Falls back to secondary provider if primary fails.
+    Stream tokens for a grounded answer. Falls back to secondary provider or extractive notice.
     """
     model = llm or get_llm()
+    fallback = get_fallback_llm()
     context = _format_context(retrieved_docs)
     prompt = ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
 
-    logger.info(f"Streaming answer for question: '{question}'")
-    try:
-        chain = prompt | model
-        for chunk in chain.stream({"context": context, "question": question}):
-            if chunk and hasattr(chunk, "content") and chunk.content:
-                yield chunk.content
-    except Exception as e:
-        logger.warning(f"Primary LLM streaming failed: {e}. Trying fallback...")
+    # 1. Try primary stream
+    if model is not None:
         try:
-            global _primary_llm
-            fallback = _get_fallback_llm()
-            _primary_llm = fallback
-            fallback_chain = prompt | fallback
-            for chunk in fallback_chain.stream({"context": context, "question": question}):
+            chain = prompt | model
+            for chunk in chain.stream({"context": context, "question": question}):
                 if chunk and hasattr(chunk, "content") and chunk.content:
                     yield chunk.content
+            return
+        except Exception as e:
+            logger.warning(f"Primary streaming failed ({e}). Switching to fallback...")
+
+    # 2. Try fallback stream
+    if fallback is not None:
+        try:
+            chain = prompt | fallback
+            for chunk in chain.stream({"context": context, "question": question}):
+                if chunk and hasattr(chunk, "content") and chunk.content:
+                    yield chunk.content
+            return
         except Exception as e2:
-            logger.error(f"Both LLMs failed during streaming: {e2}")
-            yield (
-                "I encountered an error generating the answer. "
-                "Please check your API keys and try again."
-            )
+            logger.error(f"Fallback streaming also failed: {e2}")
+
+    # 3. Yield graceful extractive summary
+    yield _build_extractive_fallback_answer(
+        question=question,
+        retrieved_docs=retrieved_docs,
+        error_reason="remote API unreachable",
+    )
 
 
 # ---------------------------------------------------------------------------
-# Manual test run
+# Diagnostics & Endpoint Health Check
 # ---------------------------------------------------------------------------
-if __name__ == "__main__":
-    from pipeline.data_loader import load_documents
-    from pipeline.text_splitter import split_documents
-    from pipeline.vectorstore import get_or_build_vectorstore
-    from pipeline.search import get_hybrid_retriever, search
+def check_llm_endpoints() -> List[Dict[str, Any]]:
+    """
+    Diagnostic probe testing reachability and latency of configured LLM providers.
+    Used by TUI /check and CLI --check.
+    """
+    results = []
 
-    DATA_DIR = os.getenv("DATA_DIR", "./data")
+    # Probe Groq
+    groq_info = {
+        "provider": "Groq",
+        "model": GROQ_MODEL,
+        "configured": bool(GROQ_API_KEY),
+        "status": "UNCONFIGURED",
+        "latency_ms": 0.0,
+        "error": None,
+    }
+    if GROQ_API_KEY:
+        try:
+            t0 = time.time()
+            llm = get_groq_llm()
+            res = llm.invoke("Reply with 'OK'")
+            groq_info["latency_ms"] = round((time.time() - t0) * 1000, 1)
+            groq_info["status"] = "HEALTHY"
+        except Exception as e:
+            groq_info["status"] = "ERROR"
+            groq_info["error"] = str(e)[:100]
+    results.append(groq_info)
 
-    raw_docs = load_documents(DATA_DIR)
-    chunks = split_documents(raw_docs)
-    store = get_or_build_vectorstore(chunks)
-    retriever = get_hybrid_retriever(chunks, store)
+    # Probe OpenRouter
+    or_info = {
+        "provider": "OpenRouter",
+        "model": OPENROUTER_MODEL,
+        "configured": bool(OPENROUTER_API_KEY),
+        "status": "UNCONFIGURED",
+        "latency_ms": 0.0,
+        "error": None,
+    }
+    if OPENROUTER_API_KEY:
+        try:
+            t0 = time.time()
+            llm = get_openrouter_llm()
+            res = llm.invoke("Reply with 'OK'")
+            or_info["latency_ms"] = round((time.time() - t0) * 1000, 1)
+            or_info["status"] = "HEALTHY"
+        except Exception as e:
+            or_info["status"] = "ERROR"
+            or_info["error"] = str(e)[:100]
+    results.append(or_info)
 
-    test_question = "What is this document about?"
-    found_docs = search(retriever, test_question)
-
-    final_answer = generate_answer(test_question, found_docs)
-
-    print(f"\nQuestion: {test_question}")
-    print(f"\nAnswer:\n{final_answer}")
+    return results
