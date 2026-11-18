@@ -1,0 +1,82 @@
+[
+  {
+    "id": "eval_01",
+    "query": "What is the Turing Test and how does it evaluate artificial intelligence?",
+    "target_sources": ["AI-Intro.pdf"],
+    "expected_keywords": ["turing", "test", "intelligence", "machine", "human"],
+    "query_type": "conceptual",
+    "description": "Foundational AI evaluation benchmark concept from AI-Intro"
+  },
+  {
+    "id": "eval_02",
+    "query": "How are rational agents defined and how do they make decisions in AI?",
+    "target_sources": ["AI-Intro.pdf"],
+    "expected_keywords": ["agent", "rational", "action", "environment", "decision"],
+    "query_type": "conceptual",
+    "description": "Definition of agents and rationality in AI"
+  },
+  {
+    "id": "eval_03",
+    "query": "What are the key differences between strong AI and weak AI?",
+    "target_sources": ["AI-Intro.pdf"],
+    "expected_keywords": ["strong", "weak", "artificial", "intelligence", "general"],
+    "query_type": "conceptual",
+    "description": "Categorization of artificial intelligence"
+  },
+  {
+    "id": "eval_04",
+    "query": "What are the layers in the OSI model and their functions?",
+    "target_sources": ["Computer Networking Notes for Tech Placements (1).pdf"],
+    "expected_keywords": ["osi", "layer", "physical", "data link", "network", "transport"],
+    "query_type": "exact_keyword",
+    "description": "OSI Reference Model hierarchy"
+  },
+  {
+    "id": "eval_05",
+    "query": "How does the TCP three-way handshake establish a reliable connection?",
+    "target_sources": ["Computer Networking Notes for Tech Placements (1).pdf"],
+    "expected_keywords": ["tcp", "handshake", "syn", "ack", "connection"],
+    "query_type": "exact_keyword",
+    "description": "TCP connection establishment protocol"
+  },
+  {
+    "id": "eval_06",
+    "query": "Explain DNS resolution and how domain names are converted to IP addresses",
+    "target_sources": ["Computer Networking Notes for Tech Placements (1).pdf"],
+    "expected_keywords": ["dns", "domain", "ip", "address", "server", "resolution"],
+    "query_type": "acronym",
+    "description": "Domain Name System resolution mechanism"
+  },
+  {
+    "id": "eval_07",
+    "query": "What is the difference between TCP and UDP protocols?",
+    "target_sources": ["Computer Networking Notes for Tech Placements (1).pdf"],
+    "expected_keywords": ["tcp", "udp", "connectionless", "reliable", "protocol"],
+    "query_type": "conceptual",
+    "description": "Transport layer protocol comparison"
+  },
+  {
+    "id": "eval_08",
+    "query": "Columbia Asia Hospital project objective and problem statement",
+    "target_sources": ["Columbia Asia Hospital Project.pptx.pdf"],
+    "expected_keywords": ["columbia", "asia", "hospital", "objective", "problem"],
+    "query_type": "exact_keyword",
+    "description": "Hospital project business context"
+  },
+  {
+    "id": "eval_09",
+    "query": "What key metrics and visualizations are tracked in the Columbia Asia Hospital Power BI dashboard?",
+    "target_sources": ["Columbia Asia Hospital Project.pptx.pdf"],
+    "expected_keywords": ["metrics", "visualization", "power bi", "dashboard", "insights"],
+    "query_type": "domain_workflow",
+    "description": "Healthcare dashboard analytics metrics"
+  },
+  {
+    "id": "eval_10",
+    "query": "How is bed allocation, patient admissions, and department management handled?",
+    "target_sources": ["Columbia Asia Hospital Project.pptx.pdf"],
+    "expected_keywords": ["bed", "patient", "department", "admission", "hospital"],
+    "query_type": "domain_workflow",
+    "description": "Hospital operational management and bed utilization"
+  }
+]
