@@ -1,16 +1,43 @@
 [project]
 name = "hybrid-rag"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "Terminal research assistant over your own documents: hybrid retrieval, reranking, cited answers, persistent memory."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "langchain-openai>=1.6.7",
-    "pymupdf>=1.28.2",
-    "streamlit>=1.58.0",
+    "textual>=0.80",
+    "rich>=13",
+    "sentence-transformers",
+    "torch",
+    "faiss-cpu",
+    "rank-bm25",
+    "numpy",
+    "langchain-text-splitters",
+    "tiktoken",
+    "pymupdf>=1.24",
+    "pypdf",
+    "python-docx",
+    "langchain-community",
+    "langchain-core",
+    "openpyxl",
+    "pandas",
+    "Pillow",
+    "pytesseract",
+    "langchain-openai",
+    "langchain-groq",
+    "openai>=1.0",
+    "langchain",
+    "langchain-classic",
+    "langgraph",
+    "langchain-huggingface",
+    "python-dotenv",
+    "psutil",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1.1",
+    "pytest>=8",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

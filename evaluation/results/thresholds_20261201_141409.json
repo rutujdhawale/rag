@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "answerable_min": -8.06,
+    "answerable_p10": -4.41,
+    "no_answer_max": -1.34,
+    "no_answer_scores": [
+      -9.81,
+      -11.07,
+      -11.26,
+      -1.34
+    ]
+  },
+  "rows": [
+    {
+      "id": "s01",
+      "type": "simple",
+      "top": 1.93
+    },
+    {
+      "id": "s02",
+      "type": "simple",
+      "top": 8.46
+    },
+    {
+      "id": "s03",
+      "type": "simple",
+      "top": 8.45
+    },
+    {
+      "id": "s04",
+      "type": "simple",
+      "top": 6.19
+    },
+    {
+      "id": "s05",
+      "type": "simple",
+      "top": 4.11
+    },
+    {
+      "id": "s06",
+      "type": "simple",
+      "top": 6.76
+    },
+    {
+      "id": "s07",
+      "type": "simple",
+      "top": 6.85
+    },
+    {
+      "id": "s08",
+      "type": "simple",
+      "top": 8.32
+    },
+    {
+      "id": "s09",
+      "type": "simple",
+      "top": 5.24
+    },
+    {
+      "id": "s10",
+      "type": "simple",
+      "top": 8.77
+    },
+    {
+      "id": "m01",
+      "type": "multi_doc",
+      "top": -4.41
+    },
+    {
+      "id": "m02",
+      "type": "multi_doc",
+      "top": -1.33
+    },
+    {
+      "id": "m03",
+      "type": "multi_doc",
+      "top": -0.71
+    },
+    {
+      "id": "x01",
+      "type": "multi_step",
+      "top": 9.32
+    },
+    {
+      "id": "x02",
+      "type": "multi_step",
+      "top": 5.68
+    },
+    {
+      "id": "x03",
+      "type": "multi_step",
+      "top": 5.04
+    },
+    {
+      "id": "x04",
+      "type": "multi_step",
+      "top": 6.16
+    },
+    {
+      "id": "x05",
+      "type": "multi_step",
+      "top": 7.28
+    },
+    {
+      "id": "a01",
+      "type": "ambiguous",
+      "top": 2.08
+    },
+    {
+      "id": "a02",
+      "type": "ambiguous",
+      "top": -8.06
+    },
+    {
+      "id": "a03",
+      "type": "ambiguous",
+      "top": -1.04
+    },
+    {
+      "id": "n01",
+      "type": "no_answer",
+      "top": -9.81
+    },
+    {
+      "id": "n02",
+      "type": "no_answer",
+      "top": -11.07
+    },
+    {
+      "id": "n03",
+      "type": "no_answer",
+      "top": -11.26
+    },
+    {
+      "id": "n04",
+      "type": "no_answer",
+      "top": -1.34
+    },
+    {
+      "id": "f01",
+      "type": "follow_up",
+      "top": 2.09
+    },
+    {
+      "id": "f02",
+      "type": "follow_up",
+      "top": 2.35
+    },
+    {
+      "id": "f03",
+      "type": "follow_up",
+      "top": -7.12
+    }
+  ],
+  "mode": "thresholds",
+  "timestamp": "2026-12-01 14:14:09"
+}

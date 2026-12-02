@@ -1,0 +1,7009 @@
+{
+  "dataset": "gold_dataset.json",
+  "k": 5,
+  "chunks": 115,
+  "reranker_load": {
+    "load_s": 8.28,
+    "rss_delta_mb": 449.3
+  },
+  "configs": {
+    "legacy (before)": {
+      "P@5": 0.208,
+      "R@5": 0.75,
+      "R@1": 0.458,
+      "MRR": 0.622,
+      "NDCG@5": 0.644,
+      "p50_ms": 8.2,
+      "p95_ms": 10.2,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.333,
+        "multi_doc": 0.833,
+        "multi_step": 1.0,
+        "simple": 0.7
+      }
+    },
+    "dense_only": {
+      "P@5": 0.225,
+      "R@5": 0.854,
+      "R@1": 0.708,
+      "MRR": 0.833,
+      "NDCG@5": 0.826,
+      "p50_ms": 7.0,
+      "p95_ms": 9.1,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 1.0,
+        "follow_up": 0.0,
+        "multi_doc": 0.833,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "bm25_only": {
+      "P@5": 0.275,
+      "R@5": 0.896,
+      "R@1": 0.792,
+      "MRR": 0.896,
+      "NDCG@5": 0.876,
+      "p50_ms": 0.2,
+      "p95_ms": 0.4,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 1.0,
+        "follow_up": 0.333,
+        "multi_doc": 0.833,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "hybrid_rrf": {
+      "P@5": 0.275,
+      "R@5": 0.958,
+      "R@1": 0.771,
+      "MRR": 0.896,
+      "NDCG@5": 0.901,
+      "p50_ms": 12.2,
+      "p95_ms": 18.0,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 1.0,
+        "follow_up": 0.667,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "hybrid_weighted": {
+      "P@5": 0.25,
+      "R@5": 0.938,
+      "R@1": 0.771,
+      "MRR": 0.896,
+      "NDCG@5": 0.891,
+      "p50_ms": 16.6,
+      "p95_ms": 21.4,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.667,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "hybrid_rrf+rerank": {
+      "P@5": 0.25,
+      "R@5": 0.854,
+      "R@1": 0.688,
+      "MRR": 0.812,
+      "NDCG@5": 0.821,
+      "p50_ms": 482.7,
+      "p95_ms": 545.2,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "hybrid_weighted+rerank": {
+      "P@5": 0.275,
+      "R@5": 0.896,
+      "R@1": 0.688,
+      "MRR": 0.826,
+      "NDCG@5": 0.842,
+      "p50_ms": 514.1,
+      "p95_ms": 561.1,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.333,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "rrf+rerank pool=10": {
+      "P@5": 0.242,
+      "R@5": 0.854,
+      "R@1": 0.688,
+      "MRR": 0.812,
+      "NDCG@5": 0.821,
+      "p50_ms": 257.5,
+      "p95_ms": 293.8,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "rrf+rerank pool=30": {
+      "P@5": 0.267,
+      "R@5": 0.896,
+      "R@1": 0.688,
+      "MRR": 0.826,
+      "NDCG@5": 0.842,
+      "p50_ms": 818.7,
+      "p95_ms": 956.6,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.333,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "rrf+rerank blend w=0.3": {
+      "P@5": 0.25,
+      "R@5": 0.875,
+      "R@1": 0.771,
+      "MRR": 0.875,
+      "NDCG@5": 0.867,
+      "p50_ms": 524.0,
+      "p95_ms": 580.3,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 1.0,
+        "follow_up": 0.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "rrf+rerank blend w=0.5": {
+      "P@5": 0.242,
+      "R@5": 0.854,
+      "R@1": 0.771,
+      "MRR": 0.875,
+      "NDCG@5": 0.856,
+      "p50_ms": 535.6,
+      "p95_ms": 603.7,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "rrf+rerank blend w=0.7": {
+      "P@5": 0.25,
+      "R@5": 0.854,
+      "R@1": 0.729,
+      "MRR": 0.854,
+      "NDCG@5": 0.84,
+      "p50_ms": 641.1,
+      "p95_ms": 907.0,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 0.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "full no-rerank (planner+rrf)": {
+      "P@5": 0.283,
+      "R@5": 1.0,
+      "R@1": 0.854,
+      "MRR": 0.972,
+      "NDCG@5": 0.97,
+      "p50_ms": 23.8,
+      "p95_ms": 80.7,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 1.0,
+        "follow_up": 1.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "full (planner+rrf+rerank w=1)": {
+      "P@5": 0.283,
+      "R@5": 0.979,
+      "R@1": 0.771,
+      "MRR": 0.903,
+      "NDCG@5": 0.92,
+      "p50_ms": 600.9,
+      "p95_ms": 842.6,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 1.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    },
+    "full (planner+rrf+rerank w=0.5)": {
+      "P@5": 0.275,
+      "R@5": 0.979,
+      "R@1": 0.854,
+      "MRR": 0.972,
+      "NDCG@5": 0.96,
+      "p50_ms": 551.1,
+      "p95_ms": 708.9,
+      "n": 24,
+      "by_type_R@5": {
+        "ambiguous": 0.833,
+        "follow_up": 1.0,
+        "multi_doc": 1.0,
+        "multi_step": 1.0,
+        "simple": 1.0
+      }
+    }
+  },
+  "per_question": {
+    "legacy (before)": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.981200014706701,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 8.63469997420907,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 9.848900022916496,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:5",
+          "Computer Networkin:7",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 7.425099960528314,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:12",
+          "Columbia Asia Hosp:9"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.68789999326691,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:10",
+          "Columbia Asia Hosp:9"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 7.614600006490946,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:2",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 7.145199982915074,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:19"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.921599968336523,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.615699967369437,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:4",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.417999975383282,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "Columbia Asia Hosp:6"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 7.580699981190264,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5706417189553201,
+        "top": [
+          "Computer Networkin:6",
+          "AI-Intro.pdf:10",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 8.200299984309822,
+        "P@5": 0.4,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 7.819099992047995,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6934264036172708,
+        "top": [
+          "AI-Intro.pdf:16",
+          "AI-Intro.pdf:13",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 7.855300034862012,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:9",
+          "Columbia Asia Hosp:12"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 8.803200034890324,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:8",
+          "Columbia Asia Hosp:13"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 8.847200020682067,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 10.573499952442944,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:17",
+          "AI-Intro.pdf:17",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 10.168900014832616,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:21",
+          "Computer Networkin:14",
+          "Columbia Asia Hosp:8"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 7.32220005011186,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:7",
+          "Computer Networkin:5",
+          "Columbia Asia Hosp:13"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 9.09850001335144,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:7",
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 8.670200011692941,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:15",
+          "Computer Networkin:12",
+          "Computer Networkin:14"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 9.634399961214513,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:10",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 8.302700007334352,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:13",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 7.334100024309009,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:10",
+          "Columbia Asia Hosp:3",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 7.968299963977188,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:9"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 8.667899994179606,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 10.145699954591691,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.25,
+        "NDCG@5": 0.43067655807339306,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 9.351500018965453,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:17",
+          "Computer Networkin:13",
+          "Columbia Asia Hosp:13"
+        ]
+      }
+    ],
+    "dense_only": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.229099992197007,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 5.9569000150077045,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.736199953593314,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.239400012418628,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:13"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.124600011389703,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:12",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 9.088899998459965,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:14"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 8.761600009165704,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.605900009162724,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 8.187600004021078,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 6.281799986027181,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "AI-Intro.pdf:13",
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 6.935600016731769,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 7.63469998491928,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 7.303800026420504,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6934264036172708,
+        "top": [
+          "AI-Intro.pdf:17",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 8.542600029613823,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 9.19929996598512,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:10",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 8.813000051304698,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 8.384000044316053,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 6.600900029297918,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:9"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 5.880700016859919,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8772153153380493,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:8",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 5.987700016703457,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 5.5884000030346215,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 6.816499982960522,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 8.31190001918003,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 8.541699964553118,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:4",
+          "Computer Networkin:11",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 8.238800044637173,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4",
+          "Columbia Asia Hosp:5"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 8.312700025271624,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 6.075199984479696,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 7.0460999850183725,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:4",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "bm25_only": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.13200001558288932,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.23989996407181025,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.17850002041086555,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.20050001330673695,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.08379999781027436,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.2753000007942319,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:2"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.29769999673590064,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Computer Networkin:6"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.19109999993816018,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.13649999164044857,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 0.16820000018924475,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "Columbia Asia Hosp:16",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 0.35639997804537416,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8772153153380493,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 0.3577999887056649,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6509209298071326,
+        "top": [
+          "Columbia Asia Hosp:13",
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:14"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 0.31679996754974127,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:13",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 0.16980001237243414,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:13",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 0.3445000038482249,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 0.299000006634742,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 0.25480001932010055,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:16",
+          "AI-Intro.pdf:18"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 0.41500001680105925,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 0.06160000339150429,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8772153153380493,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:7",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 0.06169994594529271,
+        "P@5": 0.8,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 0.05560001591220498,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 0.19859999883919954,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 0.15470001380890608,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:15",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 0.1867999671958387,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:17"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 0.21809997269883752,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:14"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 0.05679996684193611,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 0.05870003951713443,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 0.05439994856715202,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:8"
+        ]
+      }
+    ],
+    "hybrid_rrf": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 12.23059999756515,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 15.467499964870512,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 16.445100016426295,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 12.699699960649014,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:13"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 10.425599990412593,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 11.261500010732561,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 10.948399954941124,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 9.980199974961579,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 13.938000018242747,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 17.99270004266873,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 18.260200042277575,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 16.046600008849055,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 16.606500023044646,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8503449055347546,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 14.957100036554039,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 13.523300003726035,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 12.705600005574524,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 13.881599996238947,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:16"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 17.17639999696985,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 11.678499984554946,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:7",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 9.711600025184453,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 8.21860000723973,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 11.596699943765998,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:21",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 9.37099999282509,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 10.043400048743933,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:4",
+          "Computer Networkin:11",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 9.823400003369898,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4",
+          "Columbia Asia Hosp:3"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 10.041299974545836,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.25,
+        "NDCG@5": 0.43067655807339306,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 10.037000000011176,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.25,
+        "NDCG@5": 0.43067655807339306,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 12.131800001952797,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:4",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "hybrid_weighted": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 10.311199992429465,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 12.911700003314763,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 14.100200030952692,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 13.267300033476204,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 10.954199999105185,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:12",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 10.394099983386695,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 14.754999952856451,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 12.3979999916628,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 14.433000003919005,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 17.7912000217475,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:13",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 19.844900001771748,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 18.707200011704117,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 18.420299980789423,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:17",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 18.510800029616803,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 16.03230001637712,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 17.76439999230206,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 18.408300005830824,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:16"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 22.498800011817366,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 11.523499968461692,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:8",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 13.073799957055598,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 21.414800023194402,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 17.107099993154407,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:10",
+          "Columbia Asia Hosp:21"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 17.821100016590208,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 17.50690001063049,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:4",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 16.627700009848922,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 16.760700033046305,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.25,
+        "NDCG@5": 0.43067655807339306,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 12.72850000532344,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.25,
+        "NDCG@5": 0.43067655807339306,
+        "top": [
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 14.41020000493154,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "AI-Intro.pdf:8",
+          "Computer Networkin:4"
+        ]
+      }
+    ],
+    "hybrid_rrf+rerank": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 438.38340003276244,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 450.99750004010275,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 478.22059999452904,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 465.85109998704866,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 442.01229995815083,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 422.13489999994636,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 412.30139997787774,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 428.3999999752268,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 477.3220000206493,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 419.3783000227995,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 469.85829999903217,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6934264036172708,
+        "top": [
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 455.088299990166,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 486.7681000032462,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 604.4576999847777,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 509.3203000142239,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 421.1396999889985,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 538.3815999957733,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 503.2241999870166,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 533.3089000196196,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:6",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 537.5208999612369,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 497.65179998939857,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 516.7516999645159,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 543.1050999904983,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 506.5961999935098,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "Computer Networkin:8",
+          "AI-Intro.pdf:16"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 482.7497999649495,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 522.6413000491448,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 457.09250000072643,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 545.2097000088543,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:4",
+          "Computer Networkin:2",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "hybrid_weighted+rerank": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 473.5721999895759,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 483.88410004554316,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 558.327799953986,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 534.3715000199154,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 491.2076999899,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 484.29370002122596,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 527.0335000241175,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 461.9807000271976,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 516.658800013829,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 483.4069000207819,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 523.8118999986909,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5706417189553201,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 480.4209999856539,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 572.2504999721423,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 535.7767000095919,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 561.0903999768198,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 477.18210000311956,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 525.1165999798104,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 478.5592000116594,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 514.1404999885708,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:6",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 496.3916999986395,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:9"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 483.21640002541244,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 520.5591999692842,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 520.8419000264257,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 526.0405000299215,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "AI-Intro.pdf:16",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 456.42050000606105,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 457.15820003533736,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "AI-Intro.pdf:6",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 461.5353000117466,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 516.0060999915004,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:8",
+          "Computer Networkin:4",
+          "Computer Networkin:2"
+        ]
+      }
+    ],
+    "rrf+rerank pool=10": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 246.82729999767616,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 224.43980001844466,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 310.8271000091918,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 265.4266000026837,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 246.47780001396313,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 237.2122000087984,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 215.63869999954477,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 280.6692000012845,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 270.3981000231579,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 239.11010002484545,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 293.7895000213757,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6934264036172708,
+        "top": [
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 252.47499998658895,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 282.5705999857746,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 277.13780000340194,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 274.8581999912858,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 243.3914000284858,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 260.14130003750324,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 245.39150000782683,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 233.44450001604855,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:6",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 269.6671000448987,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "AI-Intro.pdf:18"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 267.25770003395155,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 226.76239995053038,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 263.38790002046153,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 256.1936000129208,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 239.81339996680617,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 224.92220002459362,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 257.48480000765994,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 278.3785000210628,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:4",
+          "Computer Networkin:2",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "rrf+rerank pool=30": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 736.3680999842472,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 719.3291000439785,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 909.8857999779284,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 956.6365000209771,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 941.827500006184,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 779.405899986159,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 771.3785000378266,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 828.3883000258356,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 869.0659999847412,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 757.3554000118747,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 904.856099979952,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5706417189553201,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 818.7187999719754,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 976.7570000258274,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 902.8146000346169,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 914.9988000281155,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 744.8651000158861,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 832.8015999868512,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 715.6864000135101,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 823.185499990359,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:6",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 837.9063999745995,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 789.3414000282064,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:2"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 774.2199000203982,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 783.2563000265509,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 821.0121999727562,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:3",
+          "Computer Networkin:6",
+          "Computer Networkin:14"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 742.8564000292681,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 748.092700028792,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "AI-Intro.pdf:6",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 699.0994999650866,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 793.774499965366,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:4",
+          "Computer Networkin:2",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "rrf+rerank blend w=0.3": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 480.51680001663044,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 500.187499972526,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 588.7617999687791,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 580.2669000113383,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:13"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 518.518100026995,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 485.05849996581674,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 469.9176999856718,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 522.8071000310592,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 568.2990000350401,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 478.10250002657995,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 551.0220000287518,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 519.5750999846496,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 554.4400000362657,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8772153153380493,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 536.511700018309,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 566.2740000407211,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 510.87070000357926,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 568.4620999963954,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:16"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 469.1002999898046,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 552.4351000203751,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:7",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 524.0035000024363,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Columbia Asia Hosp:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 514.4638000056148,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 580.154700030107,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "Columbia Asia Hosp:21"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 570.0900999945588,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 560.6416999944486,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 522.305199992843,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4",
+          "Columbia Asia Hosp:3"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 514.4182999501936,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 480.08509998908266,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 533.2366999937221,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "AI-Intro.pdf:16",
+          "Computer Networkin:4"
+        ]
+      }
+    ],
+    "rrf+rerank blend w=0.5": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 541.8731999816373,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 569.563900004141,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 626.8255999893881,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 603.7239999859594,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 567.9791000438854,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 497.59400001494214,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 470.02800001064315,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 485.3933000122197,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 571.928899968043,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 472.3740000044927,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 536.6178000112996,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 540.8876000437886,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 577.5154000148177,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 535.607700003311,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 540.1396999950521,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 482.4662000173703,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 547.2737000091001,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 484.69070001738146,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 594.6393999620341,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:8",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 538.8575000106357,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Columbia Asia Hosp:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 527.6017000433058,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 525.6142999860458,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 526.8301999894902,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 529.1324999998324,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 483.08009997708723,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 469.87749997060746,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 466.52589994482696,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 532.7627000515349,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:4",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "rrf+rerank blend w=0.7": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 510.5039000045508,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 515.8955999650061,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 579.563400009647,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 570.6247999914922,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 532.8122000209987,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 501.2785000144504,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 452.8023999882862,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 483.90390002168715,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 518.3812999748625,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 516.1266000359319,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 1268.8776000286452,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 820.361599966418,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 866.280900023412,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 811.6299999528565,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 906.9915000000037,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 657.0304000051692,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 815.4373000143096,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 611.1802000086755,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 641.1038999794982,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:8",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 663.5505000012927,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 633.6780000128783,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 600.3809000249021,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 653.1975999823771,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:3"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 850.5750000476837,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 709.8785000271164,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 670.2747999806888,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 613.1191000458784,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:9",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 652.6440999587066,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:4",
+          "AI-Intro.pdf:16"
+        ]
+      }
+    ],
+    "full no-rerank (planner+rrf)": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 21.216200024355203,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 22.9782999958843,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 52.43880004854873,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 27.654700039420277,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:13"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 25.686300010420382,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 22.411500045564026,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 23.80780002567917,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 23.67920003598556,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 50.48470001202077,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 30.211800010874867,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 84.41519999178126,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 29.766199993900955,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 55.237799999304116,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.8503449055347546,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 80.65800002077594,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 20.777300000190735,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 20.34859999548644,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 45.9017000393942,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 23.755700036417693,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 16.53149997582659,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:7",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 16.748499998357147,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 16.016599955037236,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:15"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 19.656899967230856,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:21",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 16.255699971225113,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 18.00010004080832,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:4",
+          "Computer Networkin:11",
+          "Computer Networkin:5"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 16.830199980176985,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4",
+          "Columbia Asia Hosp:3"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 50.46009999932721,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 79.49530001496896,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 47.58950002724305,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:4",
+          "Computer Networkin:1"
+        ]
+      }
+    ],
+    "full (planner+rrf+rerank w=1)": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 517.2705000150017,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 528.3159000100568,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 600.896299991291,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 581.183800008148,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 538.0107000237331,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 551.9169000326656,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 490.442999987863,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:18"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 517.198899993673,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 601.86860000249,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 506.53449998935685,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 633.1340000033379,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5706417189553201,
+        "top": [
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 557.6748999883421,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 714.8223999538459,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 842.5982000189833,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 737.7207000390626,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:9"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 538.2689000107348,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 688.2674000225961,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:17"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 561.5272999857552,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 670.444099989254,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.38685280723454163,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:6",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 581.995900021866,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 593.0082000559196,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.5,
+        "NDCG@5": 0.6309297535714575,
+        "top": [
+          "Columbia Asia Hosp:17",
+          "Columbia Asia Hosp:16",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 644.8563999729231,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 683.9956999756396,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:3",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 662.7515000291169,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:6",
+          "Computer Networkin:8",
+          "AI-Intro.pdf:16"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 562.800400017295,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 937.7857000217773,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:6"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 730.0101000000723,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:8",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 633.2042000140063,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5,
+        "top": [
+          "Computer Networkin:1",
+          "Computer Networkin:3",
+          "Computer Networkin:1"
+        ]
+      }
+    ],
+    "full (planner+rrf+rerank w=0.5)": [
+      {
+        "id": "s01",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 509.71340003889054,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:6",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "s02",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 616.0113000078127,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:4",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:4"
+        ]
+      },
+      {
+        "id": "s03",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 708.8631000369787,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:9",
+          "Computer Networkin:8"
+        ]
+      },
+      {
+        "id": "s04",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 630.8982000336982,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:11",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s05",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 609.6189999952912,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:11",
+          "Computer Networkin:16",
+          "Computer Networkin:12"
+        ]
+      },
+      {
+        "id": "s06",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 540.1671000290662,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "s07",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 470.28060001321137,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:20",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:7"
+        ]
+      },
+      {
+        "id": "s08",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 519.1994000342675,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10"
+        ]
+      },
+      {
+        "id": "s09",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 603.2435999950394,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:12",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "s10",
+        "type": "simple",
+        "n_evidence": 1,
+        "ms": 497.6508999825455,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:12",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "m01",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 616.7888999916613,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:8"
+        ]
+      },
+      {
+        "id": "m02",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 671.1916999774985,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "Columbia Asia Hosp:22",
+          "AI-Intro.pdf:13"
+        ]
+      },
+      {
+        "id": "m03",
+        "type": "multi_doc",
+        "n_evidence": 2,
+        "ms": 791.0510000074282,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.9197207891481876,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "x01",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 697.0218999776989,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:10",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "x02",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 631.1309000011533,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:13",
+          "Computer Networkin:9",
+          "Computer Networkin:10"
+        ]
+      },
+      {
+        "id": "x03",
+        "type": "multi_step",
+        "n_evidence": 2,
+        "ms": 526.0997000150383,
+        "P@5": 0.6,
+        "R@5": 1.0,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5",
+          "AI-Intro.pdf:5"
+        ]
+      },
+      {
+        "id": "x04",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 577.7104000444524,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:18",
+          "AI-Intro.pdf:15"
+        ]
+      },
+      {
+        "id": "x05",
+        "type": "multi_step",
+        "n_evidence": 1,
+        "ms": 474.2277000332251,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:22",
+          "Columbia Asia Hosp:21",
+          "Columbia Asia Hosp:20"
+        ]
+      },
+      {
+        "id": "a01",
+        "type": "ambiguous",
+        "n_evidence": 2,
+        "ms": 531.355999992229,
+        "P@5": 0.2,
+        "R@5": 0.5,
+        "R@1": 0.5,
+        "MRR": 1.0,
+        "NDCG@5": 0.6131471927654584,
+        "top": [
+          "Computer Networkin:6",
+          "Computer Networkin:8",
+          "Computer Networkin:7"
+        ]
+      },
+      {
+        "id": "a02",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 529.5848000096157,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:16",
+          "Columbia Asia Hosp:8"
+        ]
+      },
+      {
+        "id": "a03",
+        "type": "ambiguous",
+        "n_evidence": 1,
+        "ms": 547.0752000110224,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Columbia Asia Hosp:16",
+          "Columbia Asia Hosp:17",
+          "Computer Networkin:16"
+        ]
+      },
+      {
+        "id": "n01",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 548.4585000085644,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:11",
+          "AI-Intro.pdf:10",
+          "AI-Intro.pdf:11"
+        ]
+      },
+      {
+        "id": "n02",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 602.9391000047326,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "AI-Intro.pdf:14",
+          "AI-Intro.pdf:7",
+          "AI-Intro.pdf:14"
+        ]
+      },
+      {
+        "id": "n03",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 563.6371999862604,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Computer Networkin:8",
+          "Computer Networkin:9",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "n04",
+        "type": "no_answer",
+        "n_evidence": 0,
+        "ms": 509.2136000166647,
+        "P@5": 0.0,
+        "R@5": 0.0,
+        "R@1": 0.0,
+        "MRR": 0.0,
+        "NDCG@5": 0.0,
+        "top": [
+          "Columbia Asia Hosp:1",
+          "Columbia Asia Hosp:3",
+          "Columbia Asia Hosp:4"
+        ]
+      },
+      {
+        "id": "f01",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 548.6440000240691,
+        "P@5": 0.4,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:9",
+          "AI-Intro.pdf:7"
+        ]
+      },
+      {
+        "id": "f02",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 551.0622999863699,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 1.0,
+        "MRR": 1.0,
+        "NDCG@5": 1.0,
+        "top": [
+          "Computer Networkin:9",
+          "Computer Networkin:15",
+          "Computer Networkin:11"
+        ]
+      },
+      {
+        "id": "f03",
+        "type": "follow_up",
+        "n_evidence": 1,
+        "ms": 536.1593999550678,
+        "P@5": 0.2,
+        "R@5": 1.0,
+        "R@1": 0.0,
+        "MRR": 0.3333333333333333,
+        "NDCG@5": 0.5,
+        "top": [
+          "Computer Networkin:2",
+          "Computer Networkin:1",
+          "Computer Networkin:1"
+        ]
+      }
+    ]
+  },
+  "mode": "retrieval",
+  "timestamp": "2026-12-01 01:08:15"
+}

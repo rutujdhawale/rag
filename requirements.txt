@@ -1,51 +1,41 @@
-# UI
-streamlit
-streamlit-option-menu
-streamlit-extras
+# Terminal UI
+textual>=0.80
+rich>=13
 
-# Core orchestration
-langchain
-langchain-community
-langchain-core
-langchain-classic
-langgraph
-
-# LLM providers
-# OpenRouter (primary) — uses OpenAI-compatible API
-langchain-openai
-# Groq (fallback) — free/fast inference
-langchain-groq
-groq
-
-# Embeddings (HuggingFace, free & local)
-sentence-transformers
-langchain-huggingface
-torch            # for GPU support, install CUDA build separately:
-                 # see https://pytorch.org/get-started/locally/ and pick your CUDA version
-
-# Vector DB (semantic search)
+# Retrieval and indexing
+sentence-transformers      # embeddings (all-MiniLM-L6-v2) and the cross-encoder reranker
+torch                      # CPU build is fine; for CUDA see https://pytorch.org/get-started/locally/
 faiss-cpu
-
-# Keyword/sparse search (exact match component of hybrid)
 rank-bm25
-
-# Text splitting / chunking
-langchain-text-splitters
+numpy
+langchain-text-splitters   # recursive character splitter used for chunking
+tiktoken                   # token counts for the context budget
 
 # Document loaders
-pypdf            # PDF
-python-docx      # DOCX
-unstructured     # generic fallback loader
-openpyxl         # Excel (.xlsx)
-pandas           # CSV / Excel data handling
+pymupdf                    # PDF (primary)
+pypdf                      # PDF (fallback)
+python-docx                # DOCX
+langchain-community        # CSV / XLSX loaders (pipeline/data_loader.py)
+langchain-core
+openpyxl                   # XLSX
+pandas
+Pillow                     # images
+pytesseract                # optional OCR, needs the tesseract binary
+langchain-openai           # optional image description (pipeline/vision.py)
+langchain-groq
 
-# OCR for images with text (.png, .jpg, .jpeg, etc.)
-pytesseract      # requires system package: tesseract-ocr (apt-get install tesseract-ocr)
-Pillow           # image handling
+# LLM providers (OpenAI-compatible endpoints: Groq, OpenRouter, Cerebras, Gemini)
+openai>=1.0
 
-# Utilities
+# Classic shell only (python main.py --classic: the original LangChain/LangGraph pipeline)
+langchain
+langchain-classic
+langgraph
+langchain-huggingface
+
+# Config, evaluation
 python-dotenv
-tiktoken
-numpy
-rich
-dotenv
+psutil
+
+# Tests
+pytest

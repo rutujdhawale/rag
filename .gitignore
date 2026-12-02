@@ -20,3 +20,10 @@ faiss_index/
 storage/conversations/*.json
 
 data
+
+# Runtime state and logs
+logs/
+storage/*.db
+storage/*.db-shm
+storage/*.db-wal
+eval_data/

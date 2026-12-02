@@ -1,114 +1,164 @@
 """
 main.py
 
-Primary terminal entrypoint for the Hybrid RAG system.
-Features:
-  - Senior-Product-Designer quality TUI with real-time streaming, command palette,
-    hybrid retrieval telemetry, and source citations.
-  - Sub-second instant startup via pre-built FAISS index & chunk cache.
-  - CLI arguments support:
-      python main.py                  # Launches interactive TUI
-      python main.py --query "..."    # Single-shot fast query in terminal
-      python main.py --telemetry      # Launch TUI with retrieval telemetry enabled
-      python main.py --rebuild        # Force rebuild of FAISS & chunk cache
+Terminal entry point for the Hybrid RAG research assistant.
+
+    python main.py                   # Textual TUI (default)
+    python main.py -q "question"     # one answer printed to the terminal
+    python main.py --check           # index, integrity and provider status
+    python main.py --rebuild         # re-index every document from scratch
+    python main.py --no-sync         # open the TUI without scanning ./data first
+    python main.py --serve           # local JSON API on the same engine (127.0.0.1)
+    python main.py --classic         # the original Rich shell (teal look, legacy pipeline)
 """
+
+from __future__ import annotations
 
 import os
 import sys
 
-# Windows PyTorch C-extension safeguards and HuggingFace offline defaults
 if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    if "torchvision" not in sys.modules:
-        sys.modules["torchvision"] = None
-    if "torchaudio" not in sys.modules:
-        sys.modules["torchaudio"] = None
+    # Keep transformers from importing broken optional torch extensions on Windows.
+    sys.modules.setdefault("torchvision", None)
+    sys.modules.setdefault("torchaudio", None)
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-import argparse
-from ui.tui import run_tui
+import argparse  # noqa: E402
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="⚡ Hybrid RAG — Dense + Sparse AI Retrieval Engine (TUI & CLI)"
-    )
-    parser.add_argument(
-        "-q", "--query",
-        type=str,
-        default=None,
-        help="Run a single question non-interactively and print the answer."
-    )
-    parser.add_argument(
-        "--telemetry",
-        action="store_true",
-        help="Enable detailed Reciprocal Rank Fusion (RRF) candidate telemetry."
-    )
-    parser.add_argument(
-        "--rebuild",
-        action="store_true",
-        help="Force re-parsing documents in ./data and rebuild FAISS index."
-    )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Run comprehensive system and API endpoint diagnostic health check."
-    )
-    parser.add_argument(
-        "--serve",
-        action="store_true",
-        help="Start the lightweight REST API server endpoint."
-    )
-    parser.add_argument(
-        "--port",
-        type=int,
-        default=8000,
-        help="Port for the REST API server (default: 8000)."
-    )
-    parser.add_argument(
-        "-s", "--session",
-        type=str,
-        default=None,
-        help="Load and resume a past conversation session by ID or prefix."
-    )
+def _engine():
+    from core.config import Settings
+    from core.logging_setup import configure_logging
+    from core.rag_engine import RAGEngine
 
-    args = parser.parse_args()
+    settings = Settings.from_env()
+    configure_logging(settings.log_dir)
+    return RAGEngine(settings)
 
-    if args.serve:
-        from pipeline.api_endpoint import start_server
-        start_server(port=args.port)
-        return
 
-    if args.check:
-        from pipeline.diagnostic import run_system_diagnostics, render_diagnostics_table
-        from ui.tui import load_tui_pipeline
-        print("Running Hybrid RAG system and endpoint diagnostics...")
-        vs, bm25, chunks = None, None, None
-        try:
-            vs, bm25, chunks = load_tui_pipeline(force_rebuild=False)
-        except Exception:
-            pass
-        diags = run_system_diagnostics(vectorstore=vs, bm25=bm25, chunks=chunks)
-        render_diagnostics_table(diags)
-        return
+def _progress_printer(console):
+    def on(ev: dict) -> None:
+        if ev.get("file") and ev.get("stage") in ("load", "embed"):
+            console.print(f"[dim]  {ev['stage']:<6} {ev['file']} ({ev.get('n', '?')}/{ev.get('total', '?')})[/dim]")
+    return on
+
+
+def cmd_query(question: str, no_sync: bool) -> int:
+    from rich.console import Console
+    from rich.markdown import Markdown
+
+    from ui.commands import answer_footer
+
+    console = Console()
+    engine = _engine()
+    report = engine.start(sync=not no_sync, progress=_progress_printer(console))
+    if report is not None and (report.changed or report.failed):
+        console.print(f"[dim]Index: {report.summary()}[/dim]")
+
+    def on_event(ev: dict) -> None:
+        if ev["type"] == "stage":
+            console.print(f"[dim]● {ev['stage']}[/dim]")
+        elif ev["type"] == "fallback":
+            console.print(f"[yellow]Provider fallback: {ev.get('from')} → {ev.get('to')} ({ev.get('reason', '')})[/yellow]")
+
+    ans = engine.ask(question, on_event=on_event, persist=False)
+    console.print()
+    console.print(Markdown(ans.text))
+    if ans.citations:
+        console.print()
+        for c in ans.citations:
+            page = f", page {c['page']}" if c.get("page") else ""
+            console.print(f"[bold][{c['number']}][/bold] {c['source']}{page}")
+    console.print(f"\n[dim]{answer_footer(ans)}[/dim]")
+    return 0 if ans.mode != "extractive" else 2
+
+
+def cmd_check(rebuild: bool = False) -> int:
+    from rich.console import Console
+    from rich.table import Table
+
+    console = Console()
+    engine = _engine()
+    if rebuild:
+        engine.db.delete_state("index_text_signature")  # forces every file to be re-chunked
+    report = engine.start(sync=True, progress=_progress_printer(console))
+    console.print(f"Index: {report.summary()}")
+    for name, err in report.failed:
+        console.print(f"[red]Failed: {name}: {err}[/red]")
+    st = engine.status()
+    integ = engine.index.integrity_check()
+    t = Table(title="Hybrid RAG status", show_header=False)
+    t.add_row("Documents", f"{st['documents']} indexed, {st['failed']} failed")
+    t.add_row("Chunks / vectors", f"{integ['chunks']} / {integ['vectors']}")
+    t.add_row("Integrity", "ok" if integ["ok"] else "; ".join(integ["problems"]))
+    t.add_row("Providers with keys", ", ".join(engine.llm.configured()) or "none (extractive answers only)")
+    t.add_row("Primary", f"{st['provider'] or '-'} · {st['model'] or '-'}")
+    o = engine.opts
+    t.add_row("Retrieval", f"top-{o.top_k}, {o.fusion}, rerank {'w=' + format(o.rerank_weight, 'g') if o.rerank else 'off'}")
+    console.print(t)
+    return 0 if integ["ok"] and not report.failed else 1
+
+
+def cmd_serve(host: str, port: int, no_sync: bool) -> int:
+    from core.api import serve
+
+    engine = _engine()
+    engine.start(sync=not no_sync)
+    engine.warmup()
+    server = serve(engine, host, port)
+    print(f"Hybrid RAG API on http://{host}:{port}  (GET /health, POST /query). Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="Hybrid RAG research assistant (terminal)")
+    p.add_argument("-q", "--query", help="answer one question and exit")
+    p.add_argument("--check", action="store_true", help="sync, then print index/integrity/provider status")
+    p.add_argument("--rebuild", action="store_true", help="re-chunk and re-index every document, then exit")
+    p.add_argument("--no-sync", action="store_true", help="skip scanning the data folder at startup")
+    p.add_argument("--classic", action="store_true",
+                   help="run the original Rich shell (legacy LangGraph pipeline, its own index)")
+    p.add_argument("--serve", action="store_true", help="serve a local JSON API on the same engine")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    args = p.parse_args(argv)
+
+    from core.config import ConfigError
 
     try:
-        run_tui(
-            force_rebuild=args.rebuild,
-            telemetry_default=args.telemetry,
-            single_query=args.query,
-            session_id=args.session,
-        )
+        if args.classic:
+            from ui.tui import run_tui
+            run_tui(force_rebuild=args.rebuild, single_query=args.query)
+            return 0
+        if args.rebuild or args.check:
+            return cmd_check(rebuild=args.rebuild)
+        if args.query:
+            return cmd_query(args.query, args.no_sync)
+        if args.serve:
+            return cmd_serve(args.host, args.port, args.no_sync)
+        from ui.app import run_app
+        run_app(engine_factory=_engine, sync_on_start=not args.no_sync)
+        return 0
+    except ConfigError as exc:
+        print(f"Configuration error: {exc}\nFix .env (see .env.example).", file=sys.stderr)
+        return 3
     except KeyboardInterrupt:
-        print("\nSession interrupted. Exiting.")
-        sys.exit(0)
+        return 130
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

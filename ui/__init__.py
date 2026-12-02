@@ -1,5 +1,1 @@
-"""UI components for Hybrid RAG terminal application."""
-
-from ui.tui import run_tui
-
-__all__ = ["run_tui"]
+"""Terminal UI for Hybrid RAG (Textual app in ui/app.py, slash commands in ui/commands.py)."""
