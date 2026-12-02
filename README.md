@@ -14,12 +14,14 @@ A terminal research assistant that answers questions from your own documents, wi
 - **Reranking**: a cross-encoder (ms-marco-MiniLM-L-6-v2) re-scores the top 10 candidates, blended with the hybrid rank.
 - **Query understanding**: follow-ups ("what about its disadvantages?") are rewritten into standalone questions, comparisons are split into sub-queries, and acronyms are expanded using definitions found in your own documents.
 - **Evidence gates**: weak results trigger one corrective search; unrelated results return "not found" without calling the LLM.
+- **Web search fallback (optional, Tavily)**: when the documents are too weak to answer, the question is searched on the web. Every web result is validated (real public URL, not blocklisted), deduplicated against other results and your passages, and scored by the same cross-encoder before the model sees it. Kept results are cited like documents, with the URL as the source. The model can also call a `web_search` tool for current information.
 - **Verified citations**: every `[n]` is checked against the passages actually sent; invalid ones are removed. Each answer shows a citation-support score.
-- **Incremental indexing**: only new or changed files are processed; embeddings are cached by content hash; FAISS is written atomically and repaired from the cache if needed.
+- **Incremental indexing**: startup does a quick size/mtime check and indexes only when a file was added, changed or removed; embeddings are cached by content hash; FAISS is written atomically and repaired from the cache if needed.
 - **Formats**: PDF, DOCX, TXT, Markdown, CSV and XLSX.
 - **Four LLM providers** (Groq, OpenRouter, Cerebras, Gemini) with retries, backoff and explicit fallback. The answer always names the provider and model that wrote it.
 - **Conversation memory** in SQLite: recent turns, rolling summaries, relevant history and notes, scoped per conversation. Memory helps interpret questions but is never cited.
-- **Terminal UI** (Textual): live thinking panel with real stage timings, streaming Markdown, collapsible sources, scrolling, three themes, slash commands.
+- **Streaming everywhere**: the TUI renders tokens as they arrive, `-q` prints them live, and the API streams Server-Sent Events with `"stream": true`.
+- **Terminal UI** (Textual): live thinking panel with real stage timings (including "Searching the web" with kept/dropped counts), streaming Markdown, collapsible sources, scrolling, three themes, slash commands.
 - **Also**: a one-shot CLI, a local JSON API, and the original v1 shell behind `--classic`.
 
 ## Screenshots
@@ -63,15 +65,17 @@ The first run downloads the embedder and the cross-encoder once (both small, CPU
  question ──► understand ──► rewrite? ──► plan (sub-queries, acronyms)
           ──► dense + BM25 (20 each) ──► RRF fusion ──► dedup ──► rerank top 10 ──► diversify
           ──► evidence gate (weak: corrective search · unrelated: not found)
-          ──► pack 3000 tokens ──► LLM (stream, retry, fallback) ──► verify citations ──► answer
+          ──► still weak and web on? ──► Tavily ──► validate ──► dedup ──► relevance check
+          ──► pack 3000 tokens ──► LLM (stream, retry, fallback, web_search tool) ──► verify citations ──► answer
 ```
 
-1. **Indexing**: files are fingerprinted (size and mtime, then SHA-256) so unchanged files cost nothing. Text is cleaned (NFKC, de-hyphenated), split into 1000-character chunks with 150 overlap, and embedded; vectors are cached in SQLite by text hash. FAISS (exact inner product) and BM25 are rebuilt from SQLite, which is the source of truth.
+1. **Indexing**: at startup a size/mtime scan decides whether anything changed; if not, the saved index is loaded and no indexing runs. Files are fingerprinted (size and mtime, then SHA-256) so unchanged files cost nothing. Text is cleaned (NFKC, de-hyphenated), split into 1000-character chunks with 150 overlap, and embedded; vectors are cached in SQLite by text hash. FAISS (exact inner product) and BM25 are rebuilt from SQLite, which is the source of truth.
 2. **Understanding**: follow-up questions are detected by pronouns, leading phrases and length, and rewritten with the last 4 turns. Comparisons ("A vs B") become extra sub-queries; acronyms defined in your documents add an expanded variant.
 3. **Retrieval**: each query variant runs dense and BM25 search; lists are fused with RRF (`0.6/(60+rank) + 0.4/(60+rank)`), variants are merged with RRF, near-duplicates (5-word shingle Jaccard ≥ 0.85) are dropped, the cross-encoder reranks the top 10 (scores cached per query and chunk) and its rank is blended 50/50 with the hybrid rank, and at most 3 chunks per document are kept.
 4. **Evidence**: a top rerank score below -2 triggers one corrective search with an LLM-written alternative query; below -9 the answer is "not found" with no LLM call.
-5. **Generation**: sources go into the prompt as numbered blocks under a 3000-token budget, with conversation context in a separate section marked "not a source". The answer streams in; citations are normalised, checked and mapped to document and page.
-6. **Providers**: rate limits, timeouts and server errors are retried with backoff (honouring `Retry-After`); auth and bad-request errors move to the next provider. If every provider fails, you get an extractive answer.
+5. **Web fallback** (with `TAVILY_API_KEY`): if the best rerank score is still below `WEB_FALLBACK_SCORE` (-4), the standalone question is searched on Tavily. Results must pass three checks: source validation (http(s), a real public host, not an IP or blocklisted domain, at least 80 characters of text), deduplication (normalised URL, or 5-word shingle Jaccard ≥ 0.85 against other results and the document passages) and relevance (cross-encoder score ≥ `WEB_MIN_RELEVANCE`). If the documents were unrelated and no web result survives, the answer is "not found" with no LLM call. The model also has a `web_search` tool whose results pass the same checks; fallback and tool calls together are capped at `WEB_SEARCH_MAX_CALLS`.
+6. **Generation**: sources go into the prompt as numbered blocks under a 3000-token budget, with conversation context in a separate section marked "not a source". The answer streams in; citations are normalised, checked and mapped to document and page.
+7. **Providers**: rate limits, timeouts and server errors are retried with backoff (honouring `Retry-After`); auth and bad-request errors move to the next provider. If every provider fails, you get an extractive answer.
 
 The full explanation with diagrams, formulas and worked examples is in [`docs/hybrid-rag-explained.pdf`](docs/hybrid-rag-explained.pdf); the module-level design is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -80,14 +84,16 @@ The full explanation with diagrams, formulas and worked examples is in [`docs/hy
 ```bash
 python main.py                  # the TUI (syncs ./data first)
 python main.py --no-sync        # the TUI without scanning ./data
-python main.py -q "question"    # one answer with sources, printed
+python main.py -q "question"    # one answer, streamed as it is written, with sources
+python main.py -q "question" --web        # search the web even if the documents answer
+python main.py -q "question" --no-stream  # print only the finished answer
 python main.py --check          # sync, then index, integrity and provider status
 python main.py --rebuild        # re-chunk and re-index every document
 python main.py --serve          # local JSON API on 127.0.0.1:8000
 python main.py --classic        # the original v1 Rich shell
 ```
 
-`-q` exits with 0 for a model answer, 2 for an extractive-only answer and 3 for a configuration error. The API offers `GET /health` and `POST /query` with `{"question": "..."}`; it handles one question at a time and rejects bodies over 64 KB.
+`-q` exits with 0 for a model answer, 2 for an extractive-only answer and 3 for a configuration error. The API offers `GET /health` and `POST /query` with `{"question": "..."}`; add `"stream": true` for Server-Sent Events (`stage`, `token`, `web_search`, `web_results`, then `done` with the full result) and `"web": true` to force a web search. It handles one question at a time and rejects bodies over 64 KB.
 
 ### Keys
 
@@ -116,6 +122,7 @@ Click a source to expand it, click your own message to edit and resend it.
 | `/sources [n]` | Sources of the last answer, or the full text of one |
 | `/memory [add [--here] \| delete \| clear \| export]` | View and manage memory |
 | `/model [provider [model]]` | Providers, keys present, models; switch provider |
+| `/web [on \| off \| <question>]` | Web search status, toggle it, or answer one question with a web search |
 | `/settings [key value \| reset]` | Retrieval settings, saved across restarts |
 | `/theme`, `/copy`, `/history`, `/clear`, `/export`, `/quit` | The rest |
 
@@ -140,6 +147,11 @@ All settings live in `.env` (see [`.env.example`](.env.example)). API keys are r
 | `RETRIEVER_TOP_K`, `RETRIEVER_FETCH_K` | `5`, `20` | Final chunks, candidates per search |
 | `ENABLE_RERANKER`, `RERANK_POOL`, `RERANK_WEIGHT` | `true`, `10`, `0.5` | Cross-encoder settings |
 | `WEAK_EVIDENCE_SCORE`, `NO_ANSWER_SCORE` | `-2.0`, `-9.0` | Evidence gates |
+| `TAVILY_API_KEY` | empty | Turns on the web search fallback |
+| `WEB_SEARCH` | `true` | Default for web search when a key is set (`/web on\|off` overrides and is saved) |
+| `WEB_FALLBACK_SCORE`, `WEB_MIN_RELEVANCE` | `-4.0`, `-4.0` | Search the web below this best document score; minimum cross-encoder score for a web result |
+| `WEB_SEARCH_MAX_RESULTS`, `WEB_SEARCH_MAX_CALLS` | `5`, `2` | Results kept per search, searches per answer |
+| `WEB_SEARCH_DEPTH`, `WEB_SEARCH_BLOCKLIST` | `basic`, social sites | Tavily depth; domains never used as sources |
 | `CONTEXT_TOKEN_BUDGET` | `3000` | Tokens of sources per prompt |
 | `TUI_THEME` | `dark` | `dark`, `teal` or `light` |
 
@@ -194,7 +206,7 @@ data/                your documents (not committed)
 pytest
 ```
 
-151 tests. The engine is tested with a hash-based fake embedder and a scripted fake LLM, so those tests need no network, API key or model download. The Textual UI is tested headless with `run_test()`.
+178 tests. The engine is tested with a hash-based fake embedder and a scripted fake LLM, so those tests need no network, API key or model download. The Textual UI is tested headless with `run_test()`.
 
 ## Documentation
 
@@ -205,4 +217,4 @@ pytest
 
 ## License
 
-For educational and personal use.
+MIT.

@@ -129,7 +129,7 @@ class ScriptedClient:
 
             def gen():
                 for p in parts:
-                    yield _chunk(p)
+                    yield _chunk(p) if isinstance(p, str) else p  # non-str parts are prebuilt chunks
                 if exc is not None:
                     raise exc
             return gen()

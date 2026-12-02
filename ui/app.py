@@ -42,10 +42,13 @@ from ui.commands import ALIASES, COMMANDS, CommandResult, CommandRouter, answer_
 
 PIPELINE = ("UNDERSTANDING QUERY", "REWRITING QUERY", "SEARCHING KNOWLEDGE BASE", "HYBRID RETRIEVAL",
             "RERANKING CONTEXT", "ANALYZING EVIDENCE", "GENERATING RESPONSE")
+# With web search on, the fallback search sits between grading and generation.
+PIPELINE_WEB = PIPELINE[:-1] + ("SEARCHING THE WEB", "GENERATING RESPONSE")
 STAGE_VERB = {"UNDERSTANDING QUERY": "Understanding", "REWRITING QUERY": "Rewriting",
               "SEARCHING KNOWLEDGE BASE": "Searching", "HYBRID RETRIEVAL": "Retrieving",
               "RERANKING CONTEXT": "Reranking", "ANALYZING EVIDENCE": "Analyzing",
-              "GENERATING RESPONSE": "Generating", "INDEXING": "Indexing"}
+              "GENERATING RESPONSE": "Generating", "SEARCHING THE WEB": "🌐 Searching the web",
+              "INDEXING": "Indexing", "LOADING": "Loading"}
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 CARET = "▍"
 HISTORY_PAGE = 40   # messages loaded per page when opening a conversation
@@ -446,7 +449,7 @@ class HybridRAGApp(App):
         self._show_welcome(loading=True)
         self._refresh_chrome()
         if self.engine is None or self._sync_on_start:
-            self._begin("start", "INDEXING")
+            self._begin("start", "LOADING")
             self.run_worker(self._start_engine, thread=True, exclusive=True, group="engine")
         else:
             self._engine_ready(None)
@@ -687,6 +690,12 @@ class HybridRAGApp(App):
         if res.action == "copy":
             self.action_copy_answer()
             return
+        if res.action == "ask":
+            if not self.ready:
+                self._note("Still loading the index. Try again in a moment.")
+                return
+            self._ask(res.data["question"], force_web=bool(res.data.get("force_web")))
+            return
         if res.action == "reload_chat":
             self._load_chat()
         if res.text:
@@ -722,7 +731,7 @@ class HybridRAGApp(App):
         self._note("\n".join(parts), error=bool(report.failed))
 
     # -- asking -----------------------------------------------------------------------
-    def _ask(self, question: str) -> None:
+    def _ask(self, question: str, force_web: bool = False) -> None:
         self.follow, self.unseen = True, False
         self._update_jump()
         self._mount(UserMessage(question))
@@ -732,13 +741,13 @@ class HybridRAGApp(App):
         self._begin("answer", None)
         cid = self.engine.current_conversation()["id"]
         cancel = self.cancel_event
-        self.run_worker(lambda: self._ask_worker(question, cid, cancel), thread=True, group="ask")
+        self.run_worker(lambda: self._ask_worker(question, cid, cancel, force_web), thread=True, group="ask")
 
-    def _ask_worker(self, question: str, cid: str, cancel: threading.Event) -> None:
+    def _ask_worker(self, question: str, cid: str, cancel: threading.Event, force_web: bool = False) -> None:
         from core.rag_engine import QueryCancelled
 
         try:
-            ans = self.engine.ask(question, conversation_id=cid, cancel=cancel,
+            ans = self.engine.ask(question, conversation_id=cid, cancel=cancel, force_web=force_web,
                                   on_event=self._from_thread(self._on_engine_event))
         except QueryCancelled:
             self.call_from_thread(self._answer_cancelled)
@@ -791,6 +800,19 @@ class HybridRAGApp(App):
             self.notice = ev.get("reason", "stream restarted")
         elif t == "retry":
             self.notice = f"{ev.get('provider')} retry {ev.get('attempt')}: {ev.get('reason', '')}"[:120]
+        elif t == "web_search":
+            if self.stage != "SEARCHING THE WEB":
+                self._set_stage("SEARCHING THE WEB")
+            why = "documents look weak, " if ev.get("reason") == "fallback" else ""
+            self._set_stats(f"🌐 {why}searching the web for \"{ev.get('query', '')}\""[:160])
+        elif t == "web_results":
+            if ev.get("error"):
+                self.notice = f"web search failed: {ev['error']}"[:120]
+            else:
+                dropped = ev.get("dropped") or {}
+                gone = ", ".join(f"{n} {why}" for why, n in dropped.items())
+                self._set_stats(f"🌐 web: kept {ev.get('results', 0)} of {ev.get('received', 0)} "
+                                f"in {ev.get('ms', 0) / 1000:.1f}s" + (f"  ·  dropped {gone}" if gone else ""))
         elif t == "fallback":
             self.notice = f"{ev.get('from')} failed ({ev.get('reason', '')[:60]}), switched to {ev.get('to')}"
             self._note(f"Provider fallback: {self.notice}")
@@ -826,6 +848,8 @@ class HybridRAGApp(App):
     # -- indexing progress ------------------------------------------------------------
     def _on_index_event(self, ev: dict) -> None:
         stage = ev.get("stage", "")
+        if self.busy == "start" and self.stage != "INDEXING":
+            self._set_stage("INDEXING")   # a file changed: the startup check turned into a real sync
         if isinstance(ev.get("n"), int) and isinstance(ev.get("total"), int) and ev["total"]:
             self.progress = (ev["n"], ev["total"])
         elif isinstance(ev.get("done"), int) and isinstance(ev.get("total"), int) and ev["total"]:
@@ -894,8 +918,12 @@ class HybridRAGApp(App):
         elif activity.display:   # indexing: just the spinner line, with the real file count in it
             activity.display = False
         tl = Text()
-        stages = PIPELINE if self.busy == "answer" else ("INDEXING",)
-        seen = [PIPELINE.index(x) for x in self.stage_order if x in PIPELINE]
+        if self.busy == "answer":
+            web = "SEARCHING THE WEB" in self.stage_order or getattr(self.engine, "web_available", False)
+            stages = PIPELINE_WEB if web else PIPELINE
+        else:
+            stages = tuple(x for x in ("LOADING", "INDEXING") if x in self.stage_order) or ("INDEXING",)
+        seen = [stages.index(x) for x in self.stage_order if x in stages]
         furthest = max(seen) if seen else -1
         for s in stages:
             if s == self.stage:
@@ -904,7 +932,7 @@ class HybridRAGApp(App):
             elif s in self.stage_times:
                 tl.append(f"✓ {s}", style="dim")
                 tl.append(f"  {self.stage_times[s] * 1000:.0f} ms\n", style="dim")
-            elif s in PIPELINE and PIPELINE.index(s) < furthest:
+            elif self.busy == "answer" and stages.index(s) < furthest:
                 tl.append(f"– {s}  skipped\n", style="dim italic")
             else:
                 tl.append(f"  {s}\n", style="dim")
@@ -967,14 +995,16 @@ class HybridRAGApp(App):
         conv = self.engine.current_conversation()
         st = self.engine.status()
         header.append(f"   {conv['title']}", style="")
-        right = f"{st['provider'] or 'no provider'} · {st['model'] or 'extractive only'}   {st['documents']} docs · {st['chunks']} chunks "
+        web = "   web on" if st.get("web_search") == "on" else ""
+        right = f"{st['provider'] or 'no provider'} · {st['model'] or 'extractive only'}   {st['documents']} docs · {st['chunks']} chunks{web} "
         width = max(0, self.size.width - len(header.plain) - len(right) - 1)
         header.append(" " * width)
         header.append(right, style="dim")
         self.query_one("#header", Static).update(header)
 
         o = self.engine.opts
-        state = {"answer": f"● {self.stage or 'WORKING'}", "index": "● INDEXING", "start": "● STARTING"}.get(
+        state = {"answer": f"● {self.stage or 'WORKING'}", "index": "● INDEXING",
+                 "start": f"● {self.stage or 'STARTING'}"}.get(
             self.busy or "", "○ READY")
         rer = f"rerank {o.rerank_weight:g}" if o.rerank else "rerank off"
         bits = [state, f"top-{o.top_k} · {o.fusion} · {rer}"]

@@ -14,7 +14,8 @@ main.py ──┬── ui/app.py (Textual TUI) ── ui/commands.py (slash com
           ├── core/query.py       QueryAnalyzer: follow-up rewrite, decomposition, acronym expansion
           ├── core/retrieval.py   Retriever: candidate pools, fusion, dedup, rerank, diversity, context packing
           ├── core/answer.py      prompt, citation parsing and validation, not-found handling
-          ├── core/providers.py   LLMClient: OpenAI-compatible providers, retries, explicit fallback
+          ├── core/providers.py   LLMClient: OpenAI-compatible providers, retries, explicit fallback, tool calls
+          ├── core/websearch.py   Tavily client, source validation, dedup, relevance check, web_search tool
           ├── core/memory.py      ConversationStore + MemoryManager
           └── storage/db.py       SQLite (WAL), the single source of truth
 ```
@@ -30,14 +31,23 @@ Supporting modules: `core/config.py` (validated `Settings` from `.env`), `core/t
 3. **SEARCHING KNOWLEDGE BASE / HYBRID RETRIEVAL.** For every planned query: FAISS dense search and BM25 search, `fetch_k` (20) candidates each, fused with reciprocal rank fusion (or min-max weighted fusion), near-duplicates removed by shingle Jaccard (0.85).
 4. **RERANKING CONTEXT.** A cross-encoder (`ms-marco-MiniLM-L-6-v2`) scores the top `rerank_pool` (10) candidates against the standalone question, caching each (query, chunk) score in a 4096-entry LRU so repeated and corrective searches skip pairs already scored; the final order blends the cross-encoder rank with the hybrid rank (`rerank_weight`, default 0.5). A per-source cap (3) keeps one document from crowding out the rest.
 5. **ANALYZING EVIDENCE.** If the best cross-encoder score is below `WEAK_EVIDENCE_SCORE`, the engine asks for one corrective search query and retrieves again, keeping whichever result scored higher. If the best score is below `NO_ANSWER_SCORE`, it answers "not found" without calling the LLM. Otherwise chunks are packed into a token budget (3000) and weak chunks are dropped.
-6. **GENERATING RESPONSE.** The prompt numbers sources `[1]..[n]` and requires a citation per claim and a "not found" reply when the sources don't contain the answer. Tokens stream to the UI. The generation call uses `REASONING_EFFORT` (default `low`) for gpt-oss models; helper roles always use `low`. Afterwards citations are parsed: unknown numbers are removed and flagged, then `repair_citations` runs (a citations-only line is joined to the line above; a claim citing several sources drops sources sharing under 20% of its content words and under half the best; an uncited claim of 4+ content words gets the one source holding at least 40% of them). Each valid number maps to one chunk (document, page, text), and a citation-support score is computed.
-7. **DONE.** The answer, its sources, per-stage timings, retrieval stats, provider, model and token counts are saved with the message.
+6. **SEARCHING THE WEB** (only with `TAVILY_API_KEY` and web search on). Relevance grading decides: if the best rerank score (the max over the packed chunks) is below `WEB_FALLBACK_SCORE` (-4), or the user asked with `/web <question>` / `--web` / `"web": true`, the standalone question is sent to Tavily. `core/websearch.check_results` then filters every result before the model sees it:
+   - **source validation**: http(s) only, a public host (no IP address, `localhost`, `.local`, `.internal`), not on `WEB_SEARCH_BLOCKLIST`, at least 80 characters of text;
+   - **deduplication**: by normalised URL (lowercase host, no `www`, fragment, tracking parameters or trailing slash) and by 5-word shingle Jaccard ≥ `dedup_threshold` against the other results and the document passages already in the context;
+   - **relevance**: cross-encoder score against the question ≥ `WEB_MIN_RELEVANCE` (keyword overlap when reranking is off); survivors are sorted and capped at `WEB_SEARCH_MAX_RESULTS`.
+
+   Kept results are appended as numbered sources with their URL. If the documents were unrelated (below `NO_ANSWER_SCORE`) they are dropped in favour of the web results; if nothing survived, the answer is "not found" without calling the model. The UI gets `web_search` and `web_results` events (kept, received, dropped by reason, time).
+7. **GENERATING RESPONSE.** The prompt numbers sources `[1]..[n]` and requires a citation per claim and a "not found" reply when the sources don't contain the answer. Tokens stream to the UI. The generation call uses `REASONING_EFFORT` (default `low`) for gpt-oss models; helper roles always use `low`. Afterwards citations are parsed: unknown numbers are removed and flagged, then `repair_citations` runs (a citations-only line is joined to the line above; a claim citing several sources drops sources sharing under 20% of its content words and under half the best; an uncited claim of 4+ content words gets the one source holding at least 40% of them). Each valid number maps to one chunk (document, page, text), and a citation-support score is computed.
+   With web search on, the model also gets a `web_search(query)` function tool (tool calls are assembled from the stream by index). Its results go through the same checks and come back in a `tool` message; the fallback search and tool calls together are capped at `WEB_SEARCH_MAX_CALLS`, after which `tool_choice` is `none`.
+8. **DONE.** The answer, its sources, per-stage timings, retrieval stats, provider, model and token counts are saved with the message.
 
 At startup `warmup()` loads the embedder and reranker and also opens the LLM client and its connection (`prewarm`, one cheap models call with a 5 s timeout, errors ignored), so the first question doesn't pay about 1.3 s of client and TLS setup.
 
 Cancellation (Esc) sets a `threading.Event` checked between stages and inside the streaming loop. A question that was in flight when the app died is recorded in `app_state` and reported on next start.
 
 ## Indexing
+
+At startup `RAGEngine.start()` loads the saved index and calls `HybridIndex.pending_changes()`, a size and mtime scan with no hashing and no models. Only when a file was added, changed or removed (or the chunking signature changed, or the last indexing was interrupted) does it run the full sync below; otherwise the app opens straight away and the UI never shows "indexing".
 
 `HybridIndex.sync()` compares the data folder against the `documents` table:
 

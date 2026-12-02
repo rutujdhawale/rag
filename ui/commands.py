@@ -29,6 +29,7 @@ COMMANDS: Dict[str, str] = {
     "/sources": "Sources of the last answer  ·  /sources [n]",
     "/memory": "Memory  ·  /memory [add [--here] <text> | delete <id> | clear [summary|notes|all] | export]",
     "/model": "Providers and models  ·  /model [provider] [model]",
+    "/web": "Web search tool (Tavily)  ·  /web [on | off | <question>]",
     "/settings": "Retrieval settings  ·  /settings [key value | reset]",
     "/theme": "Switch theme  ·  /theme [dark | teal | light]",
     "/clear": "Clear the screen  ·  /clear history deletes this conversation's messages",
@@ -43,7 +44,7 @@ ALIASES = {"/exit": "/quit", "/q": "/quit", "/h": "/help", "/?": "/help", "/docs
 @dataclass
 class CommandResult:
     text: str = ""                 # markdown to show in the chat log
-    action: Optional[str] = None   # quit | clear_screen | reload_chat | sync | theme | refresh | copy
+    action: Optional[str] = None   # quit | clear_screen | reload_chat | sync | theme | refresh | copy | ask
     data: dict = field(default_factory=dict)
     error: bool = False
 
@@ -91,7 +92,7 @@ class CommandRouter:
             "/help": self.help, "/new": self.new, "/sessions": self.sessions, "/switch": self.switch,
             "/rename": self.rename, "/delete": self.delete, "/history": self.history,
             "/documents": self.documents, "/sources": self.sources, "/memory": self.memory,
-            "/model": self.model, "/settings": self.settings, "/theme": self.theme,
+            "/model": self.model, "/web": self.web, "/settings": self.settings, "/theme": self.theme,
             "/clear": self.clear, "/export": self.export, "/copy": self.copy, "/quit": self.quit,
         }
 
@@ -296,6 +297,8 @@ class CommandRouter:
         for c in ctx:
             page = f" p.{c['page']}" if c.get("page") else ""
             mark = "cited" if c["number"] in cited else "context only"
+            if c.get("kind") == "web":
+                mark += "  ·  web"
             snippet = " ".join(c["text"].split())[:220]
             lines.append(f"**[{c['number']}] {c['source']}{page}**  ·  {mark}  ·  {self._scores(c)}  \n{snippet}…\n")
         lines.append("`/sources <n>` shows the full passage.")
@@ -419,6 +422,38 @@ class CommandRouter:
                              f"\n\nFallback order for answers: **{chain}**. "
                              "`/model <provider> [model]` changes the primary.")
 
+    def web(self, arg: str) -> CommandResult:
+        e = self.e
+        if arg.lower() in ("on", "off"):
+            if arg.lower() == "on" and not e.web.configured:
+                raise ValueError("No Tavily key. Add `TAVILY_API_KEY=...` to `.env` and restart.")
+            e.set_web_search(arg.lower() == "on")
+            return CommandResult(f"Web search is **{arg.lower()}**." + (
+                " The web is searched when your documents don't answer."
+                if arg.lower() == "on" else " Answers use your documents only."), action="refresh")
+        if arg:
+            if not e.web_available:
+                raise ValueError("Web search is unavailable: " + (
+                    "turn it on with `/web on`." if e.web.configured else "add `TAVILY_API_KEY` to `.env`."))
+            return CommandResult(action="ask", data={"question": arg, "force_web": True})
+        state = e.status()["web_search"]
+        s = e.settings
+        lines = ["### Web search", "",
+                 f"Status: **{state}**" + ("  (set `TAVILY_API_KEY` in `.env`)" if state == "no key" else ""),
+                 f"Provider: Tavily · depth `{s.web_search_depth}` · up to {s.web_max_results} results kept "
+                 f"per search · up to {s.web_max_calls} searches per answer · min relevance "
+                 f"{s.web_min_relevance:g}", "",
+                 "When it is on, the web is a fallback: after hybrid retrieval and reranking, if the best "
+                 f"document passage scores under {s.web_fallback_score:g} (`WEB_FALLBACK_SCORE`), the question is searched on "
+                 "the web. The model can also call a `web_search` tool when it needs current information.",
+                 "",
+                 "Every web result is checked before the model sees it: the URL must be a real public "
+                 "http(s) page not on the blocklist, duplicates (same page or near-identical text) are "
+                 "dropped, and the cross-encoder must rate it relevant to the question. Kept results are "
+                 "cited like documents, with the page URL as the source.", "",
+                 "`/web on` · `/web off` · `/web <question>` searches the web for that question."]
+        return CommandResult("\n".join(lines))
+
     def settings(self, arg: str) -> CommandResult:
         if arg == "reset":
             self.e.reset_settings()
@@ -456,6 +491,12 @@ def answer_footer(ans) -> str:
     r = ans.retrieval or {}
     if r.get("candidates"):
         parts.append(f"{r.get('returned', len(ans.context))}/{r['candidates']} chunks")
+    web = getattr(ans, "web", None) or []
+    if web:
+        n = sum(w.get("results", 0) for w in web)
+        got = sum(w.get("received", 0) for w in web)
+        parts.append(f"web: {len(web)} search{'es' if len(web) > 1 else ''}, {n} of {got} result"
+                     f"{'s' if got != 1 else ''} kept")
     if ans.llm.get("fallback_used"):
         parts.append(f"fallback: {ans.llm.get('fallback_reason')}")
     return "  ·  ".join(parts)

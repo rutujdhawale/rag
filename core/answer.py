@@ -66,8 +66,12 @@ def format_sources(chunks: List[ScoredChunk], max_tokens_per_chunk: int = 700) -
     return "\n\n".join(blocks)
 
 
+WEB_TOOL_RULE = """
+8. Some numbered sources may be web pages (their source is a URL); they already passed source and relevance checks, cite them like the others. You can also call the web_search tool, but only when the sources do not answer the question or it needs current information (news, prices, latest versions, recent events). Do not call it when the sources already answer. Reply NOT_FOUND only if neither the sources nor the web results answer."""
+
+
 def build_messages(question: str, chunks: List[ScoredChunk], memory_context: str = "",
-                   standalone_question: Optional[str] = None) -> List[dict]:
+                   standalone_question: Optional[str] = None, web_tool: bool = False) -> List[dict]:
     parts = []
     if memory_context:
         parts.append("## Conversation context (not a source, do not cite)\n" + memory_context)
@@ -76,7 +80,8 @@ def build_messages(question: str, chunks: List[ScoredChunk], memory_context: str
     if standalone_question and standalone_question.strip().lower() != question.strip().lower():
         q = f"{question}\n(Interpreted as: {standalone_question})"
     parts.append("## Question\n" + q)
-    return [{"role": "system", "content": SYSTEM_PROMPT},
+    system = SYSTEM_PROMPT + (WEB_TOOL_RULE if web_tool else "")
+    return [{"role": "system", "content": system},
             {"role": "user", "content": "\n\n".join(parts)}]
 
 

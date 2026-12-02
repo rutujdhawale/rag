@@ -94,6 +94,8 @@ class LLMResult:
     completion_tokens: int = 0
     tokens_estimated: bool = False
     attempts: List[Attempt] = field(default_factory=list)
+    # Function calls the model asked for: [{"id", "name", "arguments"}] (arguments is a JSON string)
+    tool_calls: List[dict] = field(default_factory=list)
 
 
 class _NonRetryable(Exception):
@@ -240,7 +242,10 @@ class LLMClient:
     def complete(self, role: str, messages: List[dict], stream: bool = False,
                  on_event: Optional[Callable[[dict], None]] = None,
                  cancel: Optional[threading.Event] = None, max_tokens: Optional[int] = None,
-                 temperature: Optional[float] = None) -> LLMResult:
+                 temperature: Optional[float] = None, tools: Optional[List[dict]] = None,
+                 tool_choice=None) -> LLMResult:
+        """Run one completion down the fallback chain. With `tools`, the result may carry
+        `tool_calls` instead of (or as well as) text; the caller runs them and calls again."""
         chain = self.chain(role)
         if not chain:
             raise LLMError("No LLM provider is configured. Add GROQ_API_KEY (or another provider key) to .env.")
@@ -255,7 +260,7 @@ class LLMClient:
                 res = self._call_with_retries(provider, model, role, messages, stream, emit, cancel,
                                               max_tokens or ROLE_MAX_TOKENS.get(role, 800),
                                               self.temperature if temperature is None else temperature,
-                                              attempts)
+                                              attempts, tools, tool_choice)
             except LLMCancelled:
                 raise
             except _NonRetryable as exc:
@@ -274,7 +279,7 @@ class LLMClient:
         raise LLMError(f"All providers failed for {role}. {summary}", attempts)
 
     def _call_with_retries(self, provider, model, role, messages, stream, emit, cancel,
-                           max_tokens, temperature, attempts) -> LLMResult:
+                           max_tokens, temperature, attempts, tools=None, tool_choice=None) -> LLMResult:
         att = Attempt(provider, model, ok=False)
         attempts.append(att)
         t0 = time.perf_counter()
@@ -284,7 +289,7 @@ class LLMClient:
             emitted = {"n": 0}
             try:
                 res = self._call_once(provider, model, role, messages, stream, emit, cancel,
-                                      max_tokens, temperature, emitted)
+                                      max_tokens, temperature, emitted, tools, tool_choice)
                 att.ok, att.retries = True, retry
                 att.latency_ms = res.latency_ms
                 return res
@@ -315,9 +320,13 @@ class LLMClient:
         raise _NonRetryable("retries exhausted")  # pragma: no cover
 
     def _call_once(self, provider, model, role, messages, stream, emit, cancel, max_tokens,
-                   temperature, emitted) -> LLMResult:
+                   temperature, emitted, tools=None, tool_choice=None) -> LLMResult:
         client = self._client(provider)
         kwargs = dict(model=model, messages=messages, temperature=temperature, max_tokens=max_tokens)
+        if tools:
+            kwargs["tools"] = tools
+            if tool_choice is not None:
+                kwargs["tool_choice"] = tool_choice
         if "gpt-oss" in model:
             # gpt-oss spends output tokens on hidden reasoning before the answer. Helper roles always
             # reason at "low"; answers use REASONING_EFFORT (default "low": several seconds faster,
@@ -328,9 +337,13 @@ class LLMClient:
         t0 = time.perf_counter()
         ttft = None
         usage = None
+        calls: Dict[int, dict] = {}
         if not stream:
             resp = client.chat.completions.create(**kwargs)
-            text = (resp.choices[0].message.content or "").strip()
+            msg = resp.choices[0].message
+            text = (msg.content or "").strip()
+            for i, tc in enumerate(getattr(msg, "tool_calls", None) or []):
+                calls[i] = {"id": tc.id, "name": tc.function.name, "arguments": tc.function.arguments or ""}
             usage = getattr(resp, "usage", None)
         else:
             parts: List[str] = []
@@ -346,7 +359,20 @@ class LLMClient:
                     usage = chunk.usage
                 if not chunk.choices:
                     continue
-                delta = getattr(chunk.choices[0].delta, "content", None)
+                d = chunk.choices[0].delta
+                for tc in getattr(d, "tool_calls", None) or []:
+                    # Streamed tool calls arrive in pieces keyed by index: the id and name come
+                    # first, the JSON arguments are concatenated across chunks.
+                    slot = calls.setdefault(getattr(tc, "index", 0) or 0, {"id": "", "name": "", "arguments": ""})
+                    if getattr(tc, "id", None):
+                        slot["id"] = tc.id
+                    fn = getattr(tc, "function", None)
+                    if fn is not None:
+                        if getattr(fn, "name", None):
+                            slot["name"] = fn.name
+                        if getattr(fn, "arguments", None):
+                            slot["arguments"] += fn.arguments
+                delta = getattr(d, "content", None)
                 if delta:
                     if ttft is None:
                         ttft = (time.perf_counter() - t0) * 1000
@@ -355,18 +381,21 @@ class LLMClient:
                     emit({"type": "token", "text": delta})
             text = "".join(parts).strip()
         latency = (time.perf_counter() - t0) * 1000
-        if not text:
+        tool_calls = [c for _, c in sorted(calls.items()) if c["name"]]
+        for n, c in enumerate(tool_calls):
+            c["id"] = c["id"] or f"call_{n}"
+        if not text and not tool_calls:
             raise RuntimeError("empty response")
         prompt_tokens = getattr(usage, "prompt_tokens", 0) or 0
         completion_tokens = getattr(usage, "completion_tokens", 0) or 0
         estimated = False
         if not prompt_tokens:
-            prompt_tokens = sum(count_tokens(m.get("content", "")) for m in messages)
+            prompt_tokens = sum(count_tokens(m.get("content") or "") for m in messages)
             completion_tokens = count_tokens(text)
             estimated = True
         return LLMResult(text=text, provider=provider, model=model, role=role, latency_ms=latency,
                          ttft_ms=ttft, prompt_tokens=prompt_tokens, completion_tokens=completion_tokens,
-                         tokens_estimated=estimated)
+                         tokens_estimated=estimated, tool_calls=tool_calls)
 
 
 def from_settings(settings) -> LLMClient:

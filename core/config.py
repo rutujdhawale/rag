@@ -100,6 +100,16 @@ class Settings:
     summarize_after_messages: int = 12
     history_retrieval_k: int = 3
 
+    # Web search tool (Tavily). Offered only when TAVILY_API_KEY is set; /web on|off toggles it.
+    web_search: bool = True
+    web_max_results: int = 5
+    web_search_depth: str = "basic"  # basic (1 credit) | advanced (2 credits)
+    web_max_calls: int = 2           # searches allowed per answer (fallback + tool calls)
+    web_fallback_score: float = -4.0  # search the web when the best document passage scores below this
+    web_min_relevance: float = -4.0  # cross-encoder score a web result needs to reach the model
+    web_blocklist: tuple = ("pinterest.com", "quora.com", "facebook.com", "instagram.com",
+                            "tiktok.com", "x.com", "twitter.com")
+
     theme: Literal["dark", "teal", "light"] = "dark"
 
     @property
@@ -156,6 +166,15 @@ class Settings:
             short_term_token_budget=_env_int("SHORT_TERM_TOKEN_BUDGET", 1200),
             summarize_after_messages=_env_int("SUMMARIZE_AFTER_MESSAGES", 12),
             history_retrieval_k=_env_int("HISTORY_RETRIEVAL_K", 3),
+            web_search=_env_bool("WEB_SEARCH", True),
+            web_max_results=_env_int("WEB_SEARCH_MAX_RESULTS", 5),
+            web_search_depth=_env("WEB_SEARCH_DEPTH", "basic").lower(),
+            web_max_calls=_env_int("WEB_SEARCH_MAX_CALLS", 2),
+            web_fallback_score=_env_float("WEB_FALLBACK_SCORE", -4.0),
+            web_min_relevance=_env_float("WEB_MIN_RELEVANCE", -4.0),
+            web_blocklist=tuple(d.strip().lower() for d in _env(
+                "WEB_SEARCH_BLOCKLIST", "pinterest.com,quora.com,facebook.com,instagram.com,tiktok.com,"
+                "x.com,twitter.com").split(",") if d.strip()),
             theme=_env("TUI_THEME", "dark").lower(),  # type: ignore[arg-type]
         )
         s.validate()
@@ -185,6 +204,12 @@ class Settings:
             errors.append("TUI_THEME must be 'dark', 'teal' or 'light'")
         if not 0 <= self.temperature <= 2:
             errors.append("LLM_TEMPERATURE must be between 0 and 2")
+        if not 1 <= self.web_max_results <= 10:
+            errors.append("WEB_SEARCH_MAX_RESULTS must be between 1 and 10")
+        if self.web_search_depth not in ("basic", "advanced"):
+            errors.append("WEB_SEARCH_DEPTH must be 'basic' or 'advanced'")
+        if not 1 <= self.web_max_calls <= 5:
+            errors.append("WEB_SEARCH_MAX_CALLS must be between 1 and 5")
         if errors:
             raise ConfigError("; ".join(errors))
 

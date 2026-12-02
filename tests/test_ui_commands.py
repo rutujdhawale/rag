@@ -146,3 +146,20 @@ def test_answer_footer_shows_real_numbers(setup):
     a = e.ask("Does TCP retransmit lost packets?")
     f = answer_footer(a)
     assert "fake · fake-model" in f and "tokens" in f and "s" in f
+
+
+def test_web_command_status_toggle_and_ask(setup):
+    from tests.test_websearch import CountingSearch
+
+    e, r = setup
+    res = r.run("/web")
+    assert "no key" in res.text
+    with pytest.raises(ValueError, match="TAVILY_API_KEY"):
+        r._handlers["/web"]("on")
+    e.web = CountingSearch()
+    assert r.run("/web on").action == "refresh" and e.web_available
+    assert "fallback" in r.run("/web").text and "relevant" in r.run("/web").text
+    ask = r.run("/web latest python release")
+    assert ask.action == "ask" and ask.data == {"question": "latest python release", "force_web": True}
+    r.run("/web off")
+    assert not e.web_available and e.status()["web_search"] == "off"

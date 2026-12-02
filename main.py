@@ -51,7 +51,7 @@ def _progress_printer(console):
     return on
 
 
-def cmd_query(question: str, no_sync: bool) -> int:
+def cmd_query(question: str, no_sync: bool, stream: bool = True, web: bool = False) -> int:
     from rich.console import Console
     from rich.markdown import Markdown
 
@@ -63,15 +63,54 @@ def cmd_query(question: str, no_sync: bool) -> int:
     if report is not None and (report.changed or report.failed):
         console.print(f"[dim]Index: {report.summary()}[/dim]")
 
+    streamed = {"text": ""}
+
+    def end_stream() -> None:
+        if streamed["text"]:
+            print(flush=True)
+
     def on_event(ev: dict) -> None:
-        if ev["type"] == "stage":
+        t = ev["type"]
+        if t == "token" and stream:
+            if not streamed["text"]:
+                console.print()
+            streamed["text"] += ev["text"]
+            print(ev["text"], end="", flush=True)   # tokens as they arrive
+            return
+        if t == "reset" and streamed["text"]:
+            end_stream()
+            streamed["text"] = ""
+            console.print(f"[dim]({ev.get('reason', 'restarted')})[/dim]")
+        elif t == "stage":
+            end_stream()
             console.print(f"[dim]● {ev['stage']}[/dim]")
-        elif ev["type"] == "fallback":
+        elif t == "web_search":
+            console.print(f"[cyan]  🌐 searching the web: {ev.get('query', '')}[/cyan]")
+        elif t == "web_results":
+            if ev.get("error"):
+                console.print(f"[yellow]  web search failed: {ev['error']}[/yellow]")
+            else:
+                gone = ", ".join(f"{n} {why}" for why, n in (ev.get("dropped") or {}).items())
+                console.print(f"[cyan]  kept {ev.get('results', 0)} of {ev.get('received', 0)} web results"
+                              + (f" (dropped {gone})" if gone else "") + "[/cyan]")
+        elif t == "fallback":
             console.print(f"[yellow]Provider fallback: {ev.get('from')} → {ev.get('to')} ({ev.get('reason', '')})[/yellow]")
 
-    ans = engine.ask(question, on_event=on_event, persist=False)
-    console.print()
-    console.print(Markdown(ans.text))
+    ans = engine.ask(question, on_event=on_event, persist=False, force_web=web)
+    end_stream()
+    # The streamed text is the raw model output; print the final version when it differs
+    # (citations repaired, NOT_FOUND turned into a message) or when nothing was streamed.
+    import re
+
+    def same(a: str, b: str) -> bool:
+        return re.sub(r"\s+", "", a) == re.sub(r"\s+", "", b)
+
+    repaired = ans.mode != "llm" or ans.invalid_citations or ans.auto_cited or ans.pruned_citations
+    if not streamed["text"] or (repaired and not same(streamed["text"], ans.text)):
+        if streamed["text"]:
+            console.print("[dim]── final answer (citations checked) ──[/dim]")
+        console.print()
+        console.print(Markdown(ans.text))
     if ans.citations:
         console.print()
         for c in ans.citations:
@@ -130,6 +169,8 @@ def main(argv=None) -> int:
     p.add_argument("--check", action="store_true", help="sync, then print index/integrity/provider status")
     p.add_argument("--rebuild", action="store_true", help="re-chunk and re-index every document, then exit")
     p.add_argument("--no-sync", action="store_true", help="skip scanning the data folder at startup")
+    p.add_argument("--no-stream", action="store_true", help="with -q: print the answer only when it is complete")
+    p.add_argument("--web", action="store_true", help="with -q: search the web even if the documents answer")
     p.add_argument("--classic", action="store_true",
                    help="run the original Rich shell (legacy LangGraph pipeline, its own index)")
     p.add_argument("--serve", action="store_true", help="serve a local JSON API on the same engine")
@@ -147,7 +188,7 @@ def main(argv=None) -> int:
         if args.rebuild or args.check:
             return cmd_check(rebuild=args.rebuild)
         if args.query:
-            return cmd_query(args.query, args.no_sync)
+            return cmd_query(args.query, args.no_sync, stream=not args.no_stream, web=args.web)
         if args.serve:
             return cmd_serve(args.host, args.port, args.no_sync)
         from ui.app import run_app

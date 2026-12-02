@@ -287,3 +287,63 @@ def test_ctrl_c_twice_quits_once_only_warns(tmp_path):
             assert exits == [1]
 
     asyncio.run(run())
+
+
+def test_web_fallback_shows_searching_the_web_in_the_panel(tmp_path):
+    from tests.test_websearch import CountingSearch, ToolLLM
+
+    llm = ToolLLM([("say", "Python 3.14 was released in October 2025 [{py}].")])
+    e, app = _app(tmp_path, llm=llm)
+    e.web = CountingSearch()
+    e.set_web_search(True)
+    seen, stats = [], []
+
+    async def run():
+        async with app.run_test(size=(120, 40)) as pilot:
+            await _wait(pilot, lambda: app.ready)
+            assert "web on" in str(app.query_one("#header").render())
+            orig_stage, orig_stats = app._set_stage, app._set_stats
+            app._set_stage = lambda s: (seen.append(s), orig_stage(s))[1]
+            app._set_stats = lambda line: (stats.append(line), orig_stats(line))[1]
+            await _type(pilot, app, "When was Python 3.14 released?")
+            await _wait(pilot, lambda: app.busy is None and app.last_assistant is not None
+                        and app.last_assistant.sources is not None)
+            assert "SEARCHING THE WEB" in seen
+            assert any("searching the web" in s for s in stats) and any("kept" in s for s in stats)
+            assert "web: 1 search" in str(app.last_assistant.footer.render())
+
+    asyncio.run(run())
+
+
+def test_web_command_forces_a_search(tmp_path):
+    from tests.test_websearch import CountingSearch, ToolLLM
+
+    llm = ToolLLM([("say", "TCP retransmits lost packets [1].")])
+    e, app = _app(tmp_path, llm=llm)
+    e.web = CountingSearch()
+    e.set_web_search(True)
+
+    async def run():
+        async with app.run_test(size=(120, 40)) as pilot:
+            await _wait(pilot, lambda: app.ready)
+            await _type(pilot, app, "/web Does TCP retransmit lost packets?")
+            await _wait(pilot, lambda: app.busy is None and app.last_assistant is not None
+                        and app.last_assistant.sources is not None)
+            assert e.web.queries and len(list(app.query(UserMessage))) == 1
+
+    asyncio.run(run())
+
+
+def test_startup_says_loading_and_indexes_only_new_files(tmp_path):
+    e = make_engine(tmp_path, FakeLLM())
+    app = HybridRAGApp(engine=e, sync_on_start=True, warmup=False)
+    seen = []
+
+    async def run():
+        async with app.run_test(size=(120, 40)) as pilot:
+            orig = app._set_stage
+            app._set_stage = lambda s: (seen.append(s), orig(s))[1]
+            await _wait(pilot, lambda: app.ready)
+
+    asyncio.run(run())
+    assert "INDEXING" not in seen   # nothing changed since make_engine indexed the folder

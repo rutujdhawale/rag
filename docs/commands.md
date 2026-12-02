@@ -26,6 +26,9 @@ Everything here is also shown inside the app with `/help`. Type `/` and press `T
 | `/memory export` | Export memory to a file |
 | `/model` | Providers, whether each has a key, the model per role, and the fallback order |
 | `/model <provider> [model]` | Send answers to that provider (and optionally that model) |
+| `/web` | Web search status: key present, on or off, fallback threshold, checks |
+| `/web on \| off` | Turn the web search fallback on or off. Saved across restarts |
+| `/web <question>` | Answer this question with a web search, even if the documents look strong |
 | `/settings` | Current retrieval settings |
 | `/settings <key> <value>` | Change one: `top_k`, `fetch_k`, `fusion` (`rrf` / `weighted`), `semantic_weight`, `keyword_weight`, `rerank` (true / false), `rerank_pool`, `rerank_weight`, `max_chunks_per_source`, `dedup_threshold`. Saved across restarts |
 | `/settings reset` | Back to the values from `.env` |
@@ -63,7 +66,9 @@ Mouse: click a source to expand its full text, click one of your own messages to
 ```bash
 python main.py                  # the TUI (syncs ./data first)
 python main.py --no-sync        # the TUI without scanning ./data
-python main.py -q "question"    # one answer with sources, printed to the terminal
+python main.py -q "question"    # one answer, streamed token by token, with sources
+python main.py -q "question" --web        # also search the web (needs TAVILY_API_KEY)
+python main.py -q "question" --no-stream  # print only the finished answer
 python main.py --check          # sync, then index, integrity and provider status
 python main.py --rebuild        # re-chunk and re-index every document, then exit
 python main.py --serve          # local JSON API on 127.0.0.1:8000 (--host, --port)
@@ -83,3 +88,12 @@ curl -X POST http://127.0.0.1:8000/query -H "Content-Type: application/json" \
 ```
 
 The response has `answer`, `mode` (`llm`, `extractive` or `not_found`), `citations`, `llm` (provider, model, tokens, fallback), `stage_ms` and `total_ms`. Answers are saved only when you pass a `conversation_id`. Requests are answered one at a time; bodies over 64 KB are rejected.
+
+Add `"web": true` to force a web search (400 when no `TAVILY_API_KEY` is set). Add `"stream": true` to get Server-Sent Events instead of one JSON body:
+
+```bash
+curl -N -X POST http://127.0.0.1:8000/query -H "Content-Type: application/json" \
+     -d '{"question": "Who won the 2022 World Cup final?", "stream": true}'
+```
+
+Events: `stage`, `token` (`text`), `reset` (a provider failed mid-stream; drop the partial text), `web_search`, `web_results`, `fallback`, `retry`, then `done` with the same body as the plain response, or `error`.

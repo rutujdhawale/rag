@@ -311,6 +311,27 @@ class HybridIndex:
         return self.chunks[i] if i is not None else None
 
     # -- synchronisation with the data folder ------------------------------------
+    def pending_changes(self, data_dir: Path | str) -> List[str]:
+        """Files that a sync would (re)index or remove, from size and mtime only (no hashing,
+        no models). Empty means the index is up to date."""
+        data_dir = Path(data_dir)
+        files = [p for p in data_dir.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS] \
+            if data_dir.exists() else []
+        signature = f"text-v{TEXT_PIPELINE_VERSION}|{self.chunk_size}|{self.chunk_overlap}"
+        if files and self.db.get_state("index_text_signature") != signature:
+            return [p.name for p in files]
+        known = {r["path"]: dict(r) for r in self.db.query("SELECT path, filename, size_bytes, mtime, status "
+                                                            "FROM documents")}
+        out, current = [], set()
+        for path in files:
+            rpath = str(path.resolve())
+            current.add(rpath)
+            row, st = known.get(rpath), path.stat()
+            if row is None or row["size_bytes"] != st.st_size or abs(row["mtime"] - st.st_mtime) >= 1e-6:
+                out.append(path.name)
+        out += [r["filename"] for path, r in known.items() if path not in current]
+        return out
+
     def sync(self, data_dir: Path | str, progress: Optional[ProgressFn] = None,
              cancel: Optional[threading.Event] = None) -> IndexReport:
         """Bring the index in line with the files in `data_dir` (incremental)."""

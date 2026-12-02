@@ -8,7 +8,12 @@ runs one question through an explicit state machine:
     UNDERSTANDING QUERY -> [REWRITING QUERY] -> SEARCHING KNOWLEDGE BASE
     -> HYBRID RETRIEVAL -> [RERANKING CONTEXT] -> ANALYZING EVIDENCE
     -> [corrective rewrite + re-search when evidence is weak]
-    -> GENERATING RESPONSE -> DONE
+    -> GENERATING RESPONSE -> [SEARCHING THE WEB -> GENERATING RESPONSE] -> DONE
+
+Web search is a real tool call: when TAVILY_API_KEY is set, the answering model
+is offered a `web_search` function. If it calls it, the engine runs the search,
+returns the results as new numbered sources and lets the model finish. Without
+the key the tool is never offered and the pipeline is documents-only.
 
 Stage events are emitted only when the step actually starts, with real
 timestamps, so the UI never shows fake progress. The engine never touches
@@ -17,6 +22,7 @@ the terminal; it reports through an `on_event` callback.
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
@@ -31,14 +37,20 @@ from core.memory import ConversationStore, MemoryManager
 from core.providers import LLMCancelled, LLMClient, LLMError, LLMResult, from_settings
 from core.query import QueryAnalyzer, QueryPlan, build_acronym_map
 from core.retrieval import Reranker, RetrievalOptions, Retriever, ScoredChunk, select_context
+from core.websearch import TOOL_NAME, TOOL_SPEC, TavilySearch, WebCheck, run_search
 from storage.db import Database
 
 logger = logging.getLogger(__name__)
 
 STAGES = ("UNDERSTANDING QUERY", "REWRITING QUERY", "SEARCHING KNOWLEDGE BASE", "HYBRID RETRIEVAL",
-          "RERANKING CONTEXT", "ANALYZING EVIDENCE", "GENERATING RESPONSE")
+          "RERANKING CONTEXT", "ANALYZING EVIDENCE", "SEARCHING THE WEB", "GENERATING RESPONSE")
 
 EventFn = Callable[[dict], None]
+
+
+def best_rerank(chunks: List[ScoredChunk]) -> Optional[float]:
+    scores = [c.rerank_score for c in chunks if c.rerank_score is not None]
+    return max(scores) if scores else None
 
 
 class QueryCancelled(Exception):
@@ -62,6 +74,7 @@ class Answer:
     memory: Dict = field(default_factory=dict)
     stage_ms: Dict[str, float] = field(default_factory=dict)
     llm: Dict = field(default_factory=dict)
+    web: List[dict] = field(default_factory=list)  # one entry per web_search tool call
     total_ms: float = 0.0
     error: str = ""
 
@@ -74,7 +87,8 @@ class Answer:
 
 class RAGEngine:
     def __init__(self, settings: Optional[Settings] = None, db: Optional[Database] = None,
-                 llm: Optional[LLMClient] = None, embed_fn=None, rerank_fn=None):
+                 llm: Optional[LLMClient] = None, embed_fn=None, rerank_fn=None,
+                 web: Optional[TavilySearch] = None):
         self.settings = settings or Settings.from_env()
         s = self.settings
         self.db = db or Database(s.db_path)
@@ -88,6 +102,10 @@ class RAGEngine:
         self.memory = MemoryManager(self.store, s.short_term_token_budget, s.summarize_after_messages,
                                     s.history_retrieval_k)
         self.analyzer = QueryAnalyzer(self.llm)
+        self.web = web if web is not None else TavilySearch(max_results=s.web_max_results,
+                                                            depth=s.web_search_depth)
+        saved_web = self.db.get_state("web_search")
+        self.web_enabled = s.web_search if saved_web is None else bool(saved_web)
         self.opts = RetrievalOptions(
             top_k=s.top_k, fetch_k=s.fetch_k, fusion=s.fusion, semantic_weight=s.semantic_weight,
             keyword_weight=s.keyword_weight, rrf_k=s.rrf_k, rerank=s.rerank, rerank_pool=s.rerank_pool, rerank_weight=s.rerank_weight,
@@ -119,8 +137,15 @@ class RAGEngine:
         if self.db.get_state("indexing_in_progress"):
             self.recovery_notes.append("Indexing was interrupted last time; the index is being re-synced.")
         self.index.load()
-        report = self.sync(progress, cancel) if sync else None
-        return report
+        self.analyzer.acronyms = build_acronym_map(c.text for c in self.index.chunks)
+        if not sync:
+            return None
+        # A quick size/mtime scan first: the full sync (and the "indexing" state in the UI) runs
+        # only when a file was added, changed or removed, or the last indexing was interrupted.
+        pending = self.index.pending_changes(self.settings.data_dir)
+        if not pending and not self.db.get_state("indexing_in_progress"):
+            return None
+        return self.sync(progress, cancel)
 
     def sync(self, progress=None, cancel=None) -> IndexReport:
         self.db.set_state("indexing_in_progress", True)
@@ -139,6 +164,34 @@ class RAGEngine:
                 self.reranker.score("warmup", ["warmup"])
         if self.llm is not None:
             self.llm.prewarm()
+
+    # ------------------------------------------------------------------ web search
+    @property
+    def web_available(self) -> bool:
+        """The web_search tool is offered to the model only when this is True."""
+        return bool(self.web_enabled and self.web.configured and self.settings.web_max_calls > 0
+                    and self.llm is not None)
+
+    def _web_check(self) -> WebCheck:
+        s = self.settings
+        return WebCheck(rerank_fn=self.reranker.score if self.opts.rerank else None,
+                        min_relevance=s.web_min_relevance, dedup_threshold=s.dedup_threshold,
+                        blocklist=s.web_blocklist, max_keep=s.web_max_results)
+
+    def _web_fallback(self, query: str, question: str, context: List[ScoredChunk], emit) -> tuple:
+        """One engine-run search whose checked results are added after the document passages.
+        Returns (new chunks, record dict)."""
+        emit({"type": "web_search", "query": query, "reason": "fallback"})
+        first = len(context) + 1
+        _, new, rec = run_search(self.web, query, context, first, self._web_check(), question)
+        emit({"type": "web_results", "query": query, "results": rec.results, "received": rec.received,
+              "dropped": rec.dropped, "error": rec.error, "ms": rec.ms,
+              "sources": [self._chunk_dict(n, sc) for n, sc in enumerate(new, first)]})
+        return new, asdict(rec)
+
+    def set_web_search(self, on: bool) -> None:
+        self.web_enabled = on
+        self.db.set_state("web_search", on)
 
     # ------------------------------------------------------------------ settings
     TUNABLE = {"top_k": int, "fetch_k": int, "fusion": str, "semantic_weight": float,
@@ -212,17 +265,21 @@ class RAGEngine:
     # ------------------------------------------------------------------ query
     def ask(self, question: str, conversation_id: Optional[str] = None,
             on_event: Optional[EventFn] = None, cancel: Optional[threading.Event] = None,
-            persist: bool = True) -> Answer:
+            persist: bool = True, force_web: bool = False) -> Answer:
+        """Answer one question. `force_web` runs the web search even when the documents look strong
+        (`/web <question>`)."""
+        if force_web and not self.web_available:
+            raise RuntimeError("Web search is unavailable: set TAVILY_API_KEY in .env and turn it on with /web on.")
         if not self._query_lock.acquire(blocking=False):
             raise RuntimeError("Another question is still being answered.")
         try:
             return self._ask(question, conversation_id, on_event or (lambda e: None),
-                             cancel or threading.Event(), persist)
+                             cancel or threading.Event(), persist, force_web)
         finally:
             self._query_lock.release()
 
     def _ask(self, question: str, cid: Optional[str], emit: EventFn, cancel: threading.Event,
-             persist: bool) -> Answer:
+             persist: bool, force_web: bool = False) -> Answer:
         t_start = time.perf_counter()
         cid = cid or self.current_conversation()["id"]
         stage_ms: Dict[str, float] = {}
@@ -258,12 +315,25 @@ class RAGEngine:
             emit({"type": "plan", "standalone": plan.standalone, "queries": plan.search_queries,
                   "rewritten": plan.rewritten, "decomposed": plan.decomposed, "expansions": plan.expansions})
 
-            if not self.index.size:
+            use_web = self.web_available
+            if not self.index.size and not use_web:
                 close_stage()
                 return self._finish(question, cid, Answer(
                     question, "No documents are indexed yet. Put PDF, TXT, MD, DOCX, CSV or XLSX files in the data "
                     "folder and run /documents sync.", "not_found", plan=asdict(plan),
                     memory=memory_stats, stage_ms=stage_ms), t_start, persist, emit)
+
+            if not self.index.size:  # nothing indexed, but the web is on: the web is the only source
+                stage("SEARCHING THE WEB")
+                web_new, rec = self._web_fallback(plan.standalone, plan.standalone, [], emit)
+                if not web_new:
+                    return self._web_not_found(question, cid, [], [rec], plan, {}, memory_stats, stage_ms,
+                                               close_stage, t_start, persist, emit)
+                stage("GENERATING RESPONSE")
+                return self._generate(question, cid, web_new, memory_text, plan,
+                                      {"web_fallback": "no documents", "web_results": len(web_new)},
+                                      memory_stats, stage_ms, stage, close_stage, emit, cancel, t_start,
+                                      persist, [rec])
 
             # 2. retrieve (stages emitted by the retriever as each step starts)
             result = self.retriever.retrieve(plan.search_queries, self.opts, rerank_query=plan.standalone,
@@ -272,7 +342,9 @@ class RAGEngine:
 
             # 3. analyze evidence, corrective loop once
             stage("ANALYZING EVIDENCE")
-            top = result.chunks[0].rerank_score if result.chunks and result.chunks[0].rerank_score is not None else None
+            # Grade on the best cross-encoder score: after blending with the fused rank, the first
+            # chunk is not always the one the reranker liked most.
+            top = best_rerank(result.chunks)
             corrective = None
             if top is not None and top < self.settings.weak_evidence_score:
                 stage("REWRITING QUERY")
@@ -281,7 +353,7 @@ class RAGEngine:
                     plan.search_queries.append(corrective)
                     retry = self.retriever.retrieve(plan.search_queries, self.opts,
                                                     rerank_query=plan.standalone, on_stage=stage)
-                    new_top = retry.chunks[0].rerank_score if retry.chunks else None
+                    new_top = best_rerank(retry.chunks)
                     retry.stats["corrective_query"] = corrective
                     if new_top is not None and new_top > top:
                         result, top = retry, new_top
@@ -297,7 +369,27 @@ class RAGEngine:
             emit({"type": "context", "stats": retrieval_stats,
                   "sources": [self._chunk_dict(n, c) for n, c in enumerate(context, 1)]})
 
-            if top is not None and top < self.settings.no_answer_score:
+            # Relevance grading decides whether the web is needed: search only when the best
+            # document passage is weak (or the user asked with /web). Web results pass source
+            # validation, deduplication and the relevance check before they join the context.
+            web_log: List[dict] = []
+            weak = top is None or top < self.settings.web_fallback_score
+            if use_web and (weak or force_web):
+                unrelated = top is None or top < self.settings.no_answer_score
+                stage("SEARCHING THE WEB")
+                web_new, rec = self._web_fallback(plan.standalone, plan.standalone, context, emit)
+                web_log.append(rec)
+                retrieval_stats["web_fallback"] = "user asked" if force_web and not weak else "weak evidence"
+                if unrelated and web_new:
+                    context = []   # unrelated document passages would only distract from the web results
+                elif unrelated:
+                    return self._web_not_found(question, cid, context, web_log, plan, retrieval_stats,
+                                               memory_stats, stage_ms, close_stage, t_start, persist, emit)
+                context = context + web_new
+                retrieval_stats["web_results"] = len(web_new)
+
+            # Unrelated evidence: answer "not found" without the model.
+            if top is not None and top < self.settings.no_answer_score and not use_web:
                 close_stage()
                 ans = Answer(question, not_found_message(
                     "The closest passages are unrelated to the question."), "not_found",
@@ -305,40 +397,114 @@ class RAGEngine:
                     plan=asdict(plan), retrieval=retrieval_stats, memory=memory_stats, stage_ms=stage_ms)
                 return self._finish(question, cid, ans, t_start, persist, emit)
 
-            # 4. generate
+            # 4. generate (with the web_search tool when available)
             stage("GENERATING RESPONSE")
-            messages = build_messages(question, context, memory_text, plan.standalone)
-            try:
-                llm_res = self.llm.complete("generation", messages, stream=True, on_event=emit, cancel=cancel)
-            except LLMCancelled:
-                raise QueryCancelled()
-            except LLMError as exc:
-                close_stage()
-                ans = self._extractive(question, context, str(exc))
-                ans.plan, ans.retrieval, ans.memory, ans.stage_ms = asdict(plan), retrieval_stats, memory_stats, stage_ms
-                return self._finish(question, cid, ans, t_start, persist, emit)
-            close_stage()
-            parsed = parse_answer(llm_res.text, context)
-            ans = Answer(
-                question=question,
-                text=parsed.text if not parsed.not_found else not_found_message(parsed.text),
-                mode="not_found" if parsed.not_found else "llm",
-                citations=[asdict(c) for c in parsed.citations],
-                context=[self._chunk_dict(n, c) for n, c in enumerate(context, 1)],
-                invalid_citations=parsed.invalid_citations,
-                uncited_sentences=parsed.uncited_sentences,
-                auto_cited=parsed.auto_cited, pruned_citations=parsed.pruned_citations,
-                citation_support=round(citation_support(parsed), 3),
-                plan=asdict(plan), retrieval=retrieval_stats, memory=memory_stats, stage_ms=stage_ms,
-                llm=self._llm_dict(llm_res),
-            )
-            return self._finish(question, cid, ans, t_start, persist, emit)
+            return self._generate(question, cid, context, memory_text, plan, retrieval_stats, memory_stats,
+                                  stage_ms, stage, close_stage, emit, cancel, t_start, persist, web_log)
         except (QueryCancelled, LLMCancelled):
             emit({"type": "cancelled"})
             raise QueryCancelled()
         finally:
             if persist:
                 self.db.delete_state("inflight_query")
+
+    def _web_not_found(self, question, cid, context, web_log, plan, retrieval_stats, memory_stats,
+                       stage_ms, close_stage, t_start, persist, emit) -> Answer:
+        close_stage()
+        err = web_log[-1].get("error") if web_log else ""
+        why = (f"The documents don't cover this and the web search failed ({err})." if err else
+               "The documents don't cover this and no web result passed the source and relevance checks.")
+        ans = Answer(question, not_found_message(why), "not_found",
+                     context=[self._chunk_dict(n, c) for n, c in enumerate(context, 1)],
+                     plan=asdict(plan), retrieval=retrieval_stats, memory=memory_stats, stage_ms=stage_ms,
+                     web=web_log)
+        return self._finish(question, cid, ans, t_start, persist, emit)
+
+    def _generate(self, question, cid, context, memory_text, plan, retrieval_stats, memory_stats, stage_ms,
+                  stage, close_stage, emit, cancel, t_start, persist, web_log=None) -> Answer:
+        """Generation, streamed token by token. With web search on, the model may also call
+        `web_search` (the fallback search counts toward WEB_SEARCH_MAX_CALLS); each call's checked
+        results come back as new numbered sources in a tool message and the model is called again."""
+        use_web = self.web_available
+        sources: List[ScoredChunk] = list(context)
+        web_log = list(web_log or [])
+        messages = build_messages(question, context, memory_text, plan.standalone, web_tool=use_web)
+        max_calls = self.settings.web_max_calls if use_web else 0
+        rounds: List[LLMResult] = []
+        choice = "auto"
+        try:
+            while True:
+                can_call = len(web_log) < max_calls
+                kw = {}
+                if use_web:  # keep offering the schema so tool messages stay valid; "none" ends the loop
+                    kw = {"tools": [TOOL_SPEC], "tool_choice": choice if can_call else "none"}
+                res = self.llm.complete("generation", messages, stream=True, on_event=emit, cancel=cancel, **kw)
+                rounds.append(res)
+                calls = getattr(res, "tool_calls", None) or []
+                if not calls or not can_call:
+                    break
+                if res.text:  # text streamed before the tool call is not the answer
+                    emit({"type": "reset", "reason": "searching the web"})
+                messages.append({"role": "assistant", "content": res.text or None, "tool_calls": [
+                    {"id": c["id"], "type": "function",
+                     "function": {"name": c["name"], "arguments": c["arguments"] or "{}"}} for c in calls]})
+                stage("SEARCHING THE WEB")
+                for c in calls:
+                    if c["name"] != TOOL_NAME or len(web_log) >= max_calls:
+                        messages.append({"role": "tool", "tool_call_id": c["id"],
+                                         "content": "This tool is not available now. Answer with what you have."})
+                        continue
+                    try:
+                        query = (json.loads(c["arguments"] or "{}") or {}).get("query") or plan.standalone
+                    except (ValueError, AttributeError):
+                        query = plan.standalone
+                    emit({"type": "web_search", "query": query, "reason": "tool"})
+                    first = len(sources) + 1
+                    content, new, rec = run_search(self.web, str(query), sources, first, self._web_check(),
+                                                   plan.standalone)
+                    sources.extend(new)
+                    web_log.append(asdict(rec))
+                    emit({"type": "web_results", "query": query, "results": rec.results,
+                          "received": rec.received, "dropped": rec.dropped, "error": rec.error, "ms": rec.ms, "sources": [self._chunk_dict(n, sc) for n, sc in enumerate(new, first)]})
+                    messages.append({"role": "tool", "tool_call_id": c["id"], "content": content})
+                choice = "auto"
+                stage("GENERATING RESPONSE")
+        except LLMCancelled:
+            raise QueryCancelled()
+        except LLMError as exc:
+            close_stage()
+            ans = self._extractive(question, sources, str(exc))
+            ans.plan, ans.retrieval, ans.memory, ans.stage_ms = asdict(plan), retrieval_stats, memory_stats, stage_ms
+            ans.web = web_log
+            return self._finish(question, cid, ans, t_start, persist, emit)
+        close_stage()
+        llm_res = rounds[-1]
+        retrieval_stats = dict(retrieval_stats)
+        if web_log:
+            retrieval_stats["web_results"] = sum(w["results"] for w in web_log)
+            retrieval_stats["web_dropped"] = sum(sum(w.get("dropped", {}).values()) for w in web_log)
+        text = llm_res.text or "NOT_FOUND The model did not produce an answer after searching."
+        parsed = parse_answer(text, sources)
+        llm_meta = self._llm_dict(llm_res)
+        if len(rounds) > 1:  # tokens and time across every round of the tool loop
+            llm_meta["prompt_tokens"] = sum(r.prompt_tokens for r in rounds)
+            llm_meta["completion_tokens"] = sum(r.completion_tokens for r in rounds)
+            llm_meta["latency_ms"] = round(sum(r.latency_ms for r in rounds), 1)
+            llm_meta["rounds"] = len(rounds)
+        ans = Answer(
+            question=question,
+            text=parsed.text if not parsed.not_found else not_found_message(parsed.text),
+            mode="not_found" if parsed.not_found else "llm",
+            citations=[asdict(c) for c in parsed.citations],
+            context=[self._chunk_dict(n, c) for n, c in enumerate(sources, 1)],
+            invalid_citations=parsed.invalid_citations,
+            uncited_sentences=parsed.uncited_sentences,
+            auto_cited=parsed.auto_cited, pruned_citations=parsed.pruned_citations,
+            citation_support=round(citation_support(parsed), 3),
+            plan=asdict(plan), retrieval=retrieval_stats, memory=memory_stats, stage_ms=stage_ms,
+            llm=llm_meta, web=web_log,
+        )
+        return self._finish(question, cid, ans, t_start, persist, emit)
 
     def _finish(self, question: str, cid: str, ans: Answer, t_start: float, persist: bool,
                 emit: EventFn) -> Answer:
@@ -349,7 +515,8 @@ class RAGEngine:
         self.last_answer = ans
         logger.info("answer", extra={"data": {"mode": ans.mode, "total_ms": ans.total_ms,
                                                "citations": len(ans.citations),
-                                               "provider": ans.llm.get("provider")}})
+                                               "provider": ans.llm.get("provider"),
+                                               "web_searches": len(ans.web)}})
         emit({"type": "done", "answer": ans})
         return ans
 
@@ -358,7 +525,8 @@ class RAGEngine:
         c = sc.chunk
         return {"number": n, "chunk_id": c.id, "source": c.source, "page": c.page, "text": c.text,
                 "rerank_score": sc.rerank_score, "fused_score": sc.score,
-                "dense_rank": sc.dense_rank, "sparse_rank": sc.sparse_rank}
+                "dense_rank": sc.dense_rank, "sparse_rank": sc.sparse_rank,
+                "kind": "web" if c.file_type == "web" else "document"}
 
     @staticmethod
     def _llm_dict(r: LLMResult) -> dict:
@@ -402,4 +570,5 @@ class RAGEngine:
             "model": self.llm.model_for(self.llm.primary(), "generation") if self.llm.primary() else None,
             "provider": self.llm.primary(),
             "embedder_loaded": self.embedder.loaded,
+            "web_search": "on" if self.web_available else ("off" if self.web.configured else "no key"),
         }
